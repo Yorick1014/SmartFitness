@@ -1,7 +1,9 @@
 import React from "react";
 import { poses } from "./poses";
 export default function Preview({ exercise, moving = false, overlay = true }) {
-  const p = poses[exercise.id] || poses.curls;
+  const p =
+    poses[exercise.id] ||
+    (exercise.id === "situps" ? poses.crunches : poses.curls);
   return (
     <div className={`motion-preview ${moving ? "moving" : ""}`}>
       <svg

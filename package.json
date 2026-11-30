@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4173",
+    "setup:pose": "node scripts/setup-pose.mjs",
     "start": "npm run dev",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4174",
@@ -24,6 +25,7 @@
     "@radix-ui/react-tabs": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.4.1",
     "lucide-react": "^1.70.0",
+    "onnxruntime-web": "1.31.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import NavIcon from "./components/NavIcon";
 import Dialog from "./components/Dialog";
 import Library from "./pages/Library";
@@ -9,10 +9,21 @@ import Stats from "./pages/Stats";
 import Settings from "./pages/Settings";
 import Preview from "./components/Preview";
 import Celebrate from "./components/Celebrate";
+import SummaryCorrections from "./components/SummaryCorrections";
 import { exercises, toggleFavorite, recordRecent } from "./domain/library";
 import { createSeries, buildSeriesSessions } from "./domain/series";
 import { load, persist } from "./services/storage";
 import { useWorkout } from "./hooks/useWorkout";
+import { useVoiceCommands } from "./hooks/useVoiceCommands";
+import { useWorkoutSpeech } from "./hooks/useWorkoutSpeech";
+
+const countingLabels = {
+  camera: "Camera",
+  manual: "Manual",
+  mixed: "Camera + manual",
+  demo: "Demo",
+};
+
 export default function App() {
   const [data, setData] = useState(load),
     [page, setPage] = useState("library"),
@@ -30,17 +41,53 @@ export default function App() {
     [resumeAfterGuard, setResumeAfterGuard] = useState(false);
   const workout = useWorkout(),
     s = workout.session,
-    active = page === "workout" && s?.status !== "completed",
+    active = page === "workout" && Boolean(s) && s.status !== "completed",
     previous = data.history.find((r) => r.exercise === exercise.id);
+  const startForm = useRef(null);
+  const cameraEnable = useRef(null);
+  const voice = useVoiceCommands(
+    active || ["setup", "seriesSetup", "settings"].includes(page),
+    handleCommand,
+  );
+  useWorkoutSpeech(
+    s,
+    workout.countdown,
+    data.settings,
+    exercises.find(({ id }) => id === s?.exercise)?.name ?? exercise.name,
+  );
+
   function openLeaveGuard() {
     const running = ["active", "resting"].includes(s?.status);
     setResumeAfterGuard(running);
-    if (running) workout.pause();
+    if (running) workout.setPaused(true);
     setLeaveGuard(true);
   }
   function closeLeaveGuard() {
     setLeaveGuard(false);
-    if (resumeAfterGuard) workout.pause();
+    if (resumeAfterGuard) workout.setPaused(false);
+  }
+  function endAndReview() {
+    setLeaveGuard(false);
+    workout.end();
+  }
+  function handleCommand(command) {
+    if (command === "start" && startForm.current) {
+      const button = startForm.current.querySelector("[data-workout-start]");
+      if (button && !button.disabled) startForm.current.requestSubmit(button);
+      return;
+    }
+    if (!active) return;
+    if (leaveGuard) {
+      if (command === "confirm-end") endAndReview();
+      if (command === "cancel") closeLeaveGuard();
+      return;
+    }
+    if (document.querySelector('[role="dialog"][data-state="open"]')) return;
+    if (command === "enable-camera") cameraEnable.current?.click();
+    if (command === "pause") workout.setPaused(true);
+    if (command === "resume") workout.setPaused(false);
+    if (command === "skip-rest" && s.status === "resting") workout.skipRest();
+    if (command === "end") openLeaveGuard();
   }
   useEffect(() => {
     const heading = document.querySelector("main h1");
@@ -63,15 +110,15 @@ export default function App() {
     setExercise(e);
     setPage("setup");
   }
-  function start() {
+  function start(countingMode) {
     update({ ...data, recent: recordRecent(data.recent, exercise.id) });
     setLoads(
       Array.from({ length: Number(plan.sets) }, () => Number(plan.load) || 0),
     );
-    workout.start(exercise, plan);
+    workout.start(exercise, plan, countingMode);
     setPage("workout");
   }
-  function startSeries() {
+  function startSeries(countingMode) {
     const items = buildSeriesSessions(series, plan.rest);
     if (!items.length) return;
     update({
@@ -81,7 +128,7 @@ export default function App() {
         data.recent,
       ),
     });
-    workout.startSeries(items);
+    workout.startSeries(items, countingMode);
     setPage("workout");
   }
   function save() {
@@ -111,7 +158,11 @@ export default function App() {
             ...record,
             id: crypto.randomUUID(),
             date: new Date().toISOString(),
-            simulated: true,
+            countingMode:
+              s.countingMode === "manual" && s.cameraReps
+                ? "mixed"
+                : s.countingMode,
+            simulated: s.countingMode === "demo",
           },
           ...data.history,
         ],
@@ -132,21 +183,6 @@ export default function App() {
     window.addEventListener("beforeunload", listener);
     return () => window.removeEventListener("beforeunload", listener);
   }, [s]);
-  useEffect(() => {
-    if (!s || !data.settings.speech || !("speechSynthesis" in window)) return;
-    const text =
-      s.status === "resting"
-        ? "Rest. " + s.restRemaining + " seconds."
-        : s.status === "completed"
-          ? "Workout complete"
-          : s.status === "paused"
-            ? "Paused"
-            : s.target - s.setReps + " remaining";
-    window.speechSynthesis.cancel();
-    const voice = new SpeechSynthesisUtterance(text);
-    voice.volume = data.settings.volume ?? 0.7;
-    window.speechSynthesis.speak(voice);
-  }, [s?.reps, s?.status, data.settings.speech, data.settings.volume]);
   return (
     <div className={`shell ${active ? "immersive" : ""}`}>
       <aside className="sidebar">
@@ -204,19 +240,15 @@ export default function App() {
                 ? "This session isn’t stored until you choose."
                 : "End this session to review it, or continue training."}
             </p>
+            {s.status !== "completed" && voice.status === "listening" && (
+              <p>Say “Confirm finish” or “Cancel”.</p>
+            )}
             <div className="actions">
               <button className="primary" onClick={closeLeaveGuard}>
                 {s.status === "completed" ? "Stay here" : "Continue workout"}
               </button>
               {s.status !== "completed" && (
-                <button
-                  onClick={() => {
-                    setLeaveGuard(false);
-                    workout.end();
-                  }}
-                >
-                  End & review
-                </button>
+                <button onClick={endAndReview}>End & review</button>
               )}
             </div>
           </Dialog>
@@ -243,6 +275,8 @@ export default function App() {
             setPlan={setPlan}
             onStart={startSeries}
             onBack={() => setPage("library")}
+            startForm={startForm}
+            voice={voice}
           />
         )}
         {page === "details" && (
@@ -284,6 +318,8 @@ export default function App() {
             onStart={start}
             onBack={() => setPage("library")}
             previous={previous}
+            startForm={startForm}
+            voice={voice}
           />
         )}{" "}
         {page === "workout" &&
@@ -364,6 +400,10 @@ export default function App() {
                     </p>
                   </>
                 )}
+                <SummaryCorrections
+                  session={s}
+                  onChange={workout.correctSummary}
+                />
                 <div className="actions">
                   <button
                     onClick={() => {
@@ -388,6 +428,8 @@ export default function App() {
               setLoads={setLoads}
               previous={previous}
               overlay={data.settings.overlay !== false}
+              voice={voice}
+              cameraEnable={cameraEnable}
             />
           ))}
         {page === "history" && (
@@ -428,7 +470,10 @@ export default function App() {
                                 .join(" · ")}
                             </small>
                           )}
-                          <small>{r.restInterval || 0}s rest · Demo</small>
+                          <small>
+                            {r.restInterval || 0}s rest ·{" "}
+                            {countingLabels[r.countingMode] ?? "Demo"}
+                          </small>
                         </td>
                         <td>{new Date(r.date).toLocaleDateString()}</td>
                         <td>
@@ -452,6 +497,7 @@ export default function App() {
           <Settings
             settings={data.settings}
             onChange={(settings) => update({ ...data, settings })}
+            voice={voice}
           />
         )}
       </main>

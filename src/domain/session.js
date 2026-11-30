@@ -2,7 +2,13 @@ const integer = (value, fallback, min, max) =>
   Number.isInteger(Number(value))
     ? Math.max(min, Math.min(max, Number(value)))
     : fallback;
-function createSession(exercise, target, sets = 1, restInterval = 60) {
+function createSession(
+  exercise,
+  target,
+  sets = 1,
+  restInterval = 60,
+  countingMode = "demo",
+) {
   target = integer(target, 10, 1, 100);
   sets = integer(sets, 1, 1, 20);
   restInterval = integer(restInterval, 60, 0, 600);
@@ -13,6 +19,7 @@ function createSession(exercise, target, sets = 1, restInterval = 60) {
     totalTarget: target * sets,
     currentSet: 1,
     completedSets: 0,
+    setResults: [],
     setReps: 0,
     reps: 0,
     restInterval,
@@ -22,7 +29,8 @@ function createSession(exercise, target, sets = 1, restInterval = 60) {
     phase: 0,
     status: "active",
     pausedFrom: null,
-    tracking: true,
+    countingMode,
+    tracking: countingMode !== "camera",
     interruptions: 0,
   };
 }
@@ -36,11 +44,12 @@ function nextSet(s) {
     status: "active",
   };
 }
-function addRep(s) {
-  if (s.status !== "active" || !s.tracking) return s;
+function addRep(s, { manual = false } = {}) {
+  if (s.status !== "active" || (!manual && !s.tracking)) return s;
   const next = { ...s, reps: s.reps + 1, setReps: s.setReps + 1 };
   if (next.setReps < next.target) return next;
   next.completedSets++;
+  next.setResults = [...s.setResults, next.setReps];
   next.phase = 0;
   if (next.currentSet >= next.sets) return { ...next, status: "completed" };
   if (!next.restInterval) return nextSet(next);
@@ -62,7 +71,10 @@ function tick(s, seconds = 1) {
       };
       if (!next.restRemaining) next = nextSet(next);
     } else if (next.status === "active" && next.tracking) {
-      next = { ...next, elapsed: next.elapsed + 1, phase: next.phase + 1 };
+      next = { ...next, elapsed: next.elapsed + 1 };
+      if (next.countingMode === "camera" || next.countingMode === "manual")
+        continue;
+      next.phase++;
       if (next.phase >= 3) {
         next.phase = 0;
         next = addRep(next);
@@ -92,11 +104,14 @@ function adjustRest(s, seconds) {
   const next = nextSet(s);
   return paused ? pause(next) : next;
 }
-const setTracking = (s, tracking) => ({
-  ...s,
-  tracking,
-  interruptions: s.interruptions + (!tracking && s.tracking ? 1 : 0),
-});
+function setTracking(s, tracking) {
+  if (s.tracking === tracking) return s;
+  return {
+    ...s,
+    tracking,
+    interruptions: s.interruptions + (tracking ? 0 : 1),
+  };
+}
 
 export {
   createSession,

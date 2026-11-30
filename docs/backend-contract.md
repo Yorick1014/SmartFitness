@@ -1,5 +1,7 @@
 # Future FastAPI integration
 
+This is a historical prototype design. The functional app uses browser-local RTMO-L and does not depend on this transport.
+
 The frontend currently runs offline, with demo timing in `createDemoSource`. `connectVision` is a transport scaffold, not a connected backend.
 
 Suggested endpoint: `ws://127.0.0.1:8000/ws/sessions/{sessionId}`. Backend creates the session and explicitly associates camera/model input with its exercise.

@@ -1,6 +1,8 @@
 .DS_Store
 node_modules/
 dist/
+/public/models/*.onnx
+/public/models/.setup-*/
 output/
 .playwright-mcp/
 *.log

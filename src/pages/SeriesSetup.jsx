@@ -10,6 +10,8 @@ import {
 } from "../domain/series";
 import NumberStepper from "../components/NumberStepper";
 import Preview from "../components/Preview";
+import WorkoutStartButtons from "../components/WorkoutStartButtons";
+import { supportsCamera } from "../domain/pose";
 
 const byId = (id) => exercises.find((e) => e.id === id);
 
@@ -20,6 +22,8 @@ export default function SeriesSetup({
   setPlan,
   onStart,
   onBack,
+  startForm,
+  voice,
 }) {
   const [adding, setAdding] = useState(false);
   const [dragIndex, setDragIndex] = useState(null);
@@ -28,6 +32,8 @@ export default function SeriesSetup({
     (e) => !series.some((i) => i.exercise === e.id),
   );
   const total = seriesTotal(series);
+  const camera =
+    series.length > 0 && series.every((item) => supportsCamera(item.exercise));
   function dropAt(index) {
     if (dragIndex != null && dragIndex !== index)
       setSeries(moveItem(series, dragIndex, index));
@@ -181,9 +187,12 @@ export default function SeriesSetup({
         </div>
         <form
           className="card session-plan"
+          ref={startForm}
           onSubmit={(e) => {
             e.preventDefault();
-            onStart();
+            onStart(
+              e.nativeEvent.submitter?.value || (camera ? "camera" : "manual"),
+            );
           }}
         >
           <h2>Series plan</h2>
@@ -210,13 +219,16 @@ export default function SeriesSetup({
               {series.length} moves · {total} reps
             </strong>
           </div>
-          <button
-            className="primary wide"
-            type="submit"
+          {!camera && series.length > 0 && (
+            <p className="muted small">
+              Camera counting requires a series of camera-supported exercises.
+            </p>
+          )}
+          <WorkoutStartButtons
+            camera={camera}
+            voice={voice}
             disabled={!series.length}
-          >
-            Begin workout →
-          </button>
+          />
         </form>
       </div>
     </>

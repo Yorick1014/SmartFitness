@@ -5,6 +5,8 @@ import { exercises } from "../domain/library";
 import Progress from "../components/Progress";
 import Dialog from "../components/Dialog";
 import Preview from "../components/Preview";
+import CameraPreview from "../components/CameraPreview";
+import VoiceControls from "../components/VoiceControls";
 export default function Workout({
   exercise,
   workout,
@@ -12,6 +14,8 @@ export default function Workout({
   setLoads,
   previous,
   overlay = true,
+  voice,
+  cameraEnable,
 }) {
   const { session: s, countdown } = workout;
   const isSeries = s.kind === "series";
@@ -59,6 +63,8 @@ export default function Workout({
   const resting = s.status === "resting",
     paused = s.status === "paused",
     onBreak = resting || (paused && s.pausedFrom === "resting");
+  const camera = s.countingMode === "camera";
+  const manual = s.countingMode === "manual";
   return (
     <section className={`workout-stage ${log ? "show-log" : ""}`}>
       <div className="workout-canvas">
@@ -69,13 +75,32 @@ export default function Workout({
               Move {s.itemIndex + 1} of {s.items.length}
             </span>
           )}
-          <span className="preview-chip">Demo camera</span>
+          <span className="preview-chip">
+            {camera
+              ? "Camera counting"
+              : manual
+                ? "Manual counting"
+                : "Demo camera"}
+          </span>
         </div>
-        <Preview
-          exercise={current}
-          moving={!countdown && s.status === "active"}
-          overlay={overlay}
-        />
+        {camera ? (
+          <CameraPreview
+            exercise={current}
+            activeSet={
+              !countdown && s.status === "active" ? s.currentSet : null
+            }
+            onPose={workout.onPose}
+            onManual={workout.useManualCounting}
+            overlay={overlay}
+            enableButton={cameraEnable}
+          />
+        ) : (
+          <Preview
+            exercise={current}
+            moving={!countdown && !manual && s.status === "active"}
+            overlay={overlay}
+          />
+        )}
         <aside className="workout-counter">
           <span>REPS REMAINING</span>
           <strong>{s.target - s.setReps}</strong>
@@ -90,6 +115,30 @@ export default function Workout({
           <small>
             {s.reps} / {s.totalTarget} total reps
           </small>
+          {(camera || manual) && (
+            <div
+              className="rep-correction"
+              role="group"
+              aria-label="Correct current set repetitions"
+            >
+              <button
+                type="button"
+                disabled={!!countdown || s.status !== "active" || !s.setReps}
+                onClick={() => workout.adjustRep(-1)}
+                aria-label="Remove rep"
+              >
+                <Minus size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                disabled={!!countdown || s.status !== "active"}
+                onClick={() => workout.adjustRep(1)}
+                aria-label="Add rep"
+              >
+                <Plus size={16} aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </aside>
         <p className="sr-only" role="status" aria-atomic="true">
           {countdown
@@ -169,13 +218,15 @@ export default function Workout({
           <button disabled={!!countdown} onClick={workout.pause}>
             {paused ? "Resume" : "Pause"}
           </button>
-          <button
-            disabled={!!countdown || s.status !== "active"}
-            className="primary"
-            onClick={workout.finishSet}
-          >
-            {isSeries ? "Finish move ✓" : "Finish set ✓"}
-          </button>
+          {!camera && !manual && (
+            <button
+              disabled={!!countdown || s.status !== "active"}
+              className="primary"
+              onClick={workout.finishSet}
+            >
+              {isSeries ? "Finish move ✓" : "Finish set ✓"}
+            </button>
+          )}
           {!isSeries && (
             <button onClick={() => setLog(!log)} aria-expanded={log}>
               Sets
@@ -187,6 +238,12 @@ export default function Workout({
         </div>
         <div className="workout-time">
           {format(s.elapsed)} <small>ACTIVE TIME</small>
+        </div>
+        <div className="workout-voice">
+          <VoiceControls
+            voice={voice}
+            hint="Listening for Pause, Resume, Skip rest, or Finish workout."
+          />
         </div>
       </div>
       {log && !isSeries && (

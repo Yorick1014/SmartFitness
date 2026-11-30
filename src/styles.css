@@ -1297,6 +1297,107 @@ input[aria-invalid="true"] {
   height: 100%;
   padding: 40px 0 80px;
 }
+.live-camera {
+  position: absolute;
+  inset: 0;
+  background: #111929;
+}
+.live-camera video,
+.live-camera canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.camera-controls {
+  position: absolute;
+  z-index: 5;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: center;
+  color: white;
+  background: #111929ed;
+}
+.camera-controls p {
+  margin: 0;
+}
+.camera-controls button {
+  margin: 6px 3px 0;
+}
+.workout-start-actions {
+  display: grid;
+  gap: 8px;
+}
+.voice-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.voice-status {
+  font-size: 12px;
+  line-height: 1.35;
+  margin-top: 5px;
+}
+.voice-status:empty {
+  display: none;
+}
+.workout-voice {
+  position: absolute;
+  z-index: 5;
+  top: 105px;
+  left: 28px;
+  max-width: min(230px, 42%);
+  color: #fff;
+}
+.workout-voice .voice-status {
+  background: #111929ed;
+  border-radius: 8px;
+  padding: 6px;
+}
+.rep-correction,
+.summary-reps > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.rep-correction button,
+.summary-reps button {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 4px;
+}
+.summary-corrections {
+  margin: 16px auto 0;
+  max-width: 420px;
+  text-align: left;
+}
+.summary-corrections summary {
+  cursor: pointer;
+}
+.summary-reps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+@media (max-width: 540px) {
+  .workout-voice {
+    left: 16px;
+    top: 122px;
+  }
+  .workout-voice button {
+    white-space: normal;
+  }
+}
 .show-log .workout-canvas {
   width: calc(100% - 400px);
 }

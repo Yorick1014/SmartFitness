@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { validatePlan, previousPlan } from "../domain/plan";
 import NumberStepper from "../components/NumberStepper";
 import Preview from "../components/Preview";
+import WorkoutStartButtons from "../components/WorkoutStartButtons";
+import { supportsCamera } from "../domain/pose";
 export default function Setup({
   exercise,
   plan,
@@ -9,7 +11,10 @@ export default function Setup({
   onStart,
   onBack,
   previous,
+  startForm,
+  voice,
 }) {
+  const camera = supportsCamera(exercise.id);
   const [submitted, setSubmitted] = useState(false);
   const errors = submitted ? validatePlan(plan) : {};
   const field = (key, label, min, max) => (
@@ -47,7 +52,7 @@ export default function Setup({
       <div className="setup-grid">
         <div>
           <div className="setup-preview">
-            <span className="preview-chip">Demo camera</span>
+            <span className="preview-chip">Movement preview</span>
             <Preview exercise={exercise} />
           </div>
           <p className="camera-note">
@@ -58,6 +63,7 @@ export default function Setup({
         </div>
         <form
           className="card session-plan"
+          ref={startForm}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -67,7 +73,9 @@ export default function Setup({
               document.getElementById(`plan-${invalid[0]}`)?.focus();
               return;
             }
-            onStart();
+            onStart(
+              e.nativeEvent.submitter?.value || (camera ? "camera" : "manual"),
+            );
           }}
         >
           <h2>Your session</h2>
@@ -118,9 +126,7 @@ export default function Setup({
             </p>
           )}
           <p className="muted small">{exercise.cue}</p>
-          <button className="primary wide" type="submit">
-            Begin workout →
-          </button>
+          <WorkoutStartButtons camera={camera} voice={voice} />
         </form>
       </div>
     </>

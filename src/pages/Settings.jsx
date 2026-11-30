@@ -3,8 +3,7 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 import * as Switch from "@radix-ui/react-switch";
 import * as Slider from "@radix-ui/react-slider";
 import { CircleHelp } from "lucide-react";
-
-const VOICE_DEMO = ["Start", "Pause", "Resume", "End"];
+import VoiceControls from "../components/VoiceControls";
 
 function HelpTip({ text }) {
   return (
@@ -59,8 +58,7 @@ function Toggle({ checked, onChange, label }) {
   );
 }
 
-export default function Settings({ settings, onChange }) {
-  const [demoBusy, setDemoBusy] = useState(false);
+export default function Settings({ settings, onChange, voice }) {
   const [testBusy, setTestBusy] = useState(false);
   const volumePct = Math.round((settings.volume ?? 0.7) * 100);
 
@@ -87,26 +85,6 @@ export default function Settings({ settings, onChange }) {
       onError: () => setTestBusy(false),
     });
     if (!ok) setTestBusy(false);
-  }
-
-  function tryVoiceDemo() {
-    if (demoBusy) return;
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    setDemoBusy(true);
-    let index = 0;
-    const speakNext = () => {
-      if (index >= VOICE_DEMO.length) {
-        setDemoBusy(false);
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(VOICE_DEMO[index++]);
-      utterance.volume = settings.volume ?? 0.7;
-      utterance.onend = speakNext;
-      utterance.onerror = () => setDemoBusy(false);
-      window.speechSynthesis.speak(utterance);
-    };
-    speakNext();
   }
 
   return (
@@ -203,24 +181,20 @@ export default function Settings({ settings, onChange }) {
           </SettingRow>
 
           <SettingRow
-            title="Camera and microphone"
-            tip="This lightweight prototype uses animated tracking and simulated voice commands. No devices are accessed."
+            title="Camera tracking"
+            tip="Camera frames are processed locally when you enable the camera in a supported workout."
           >
-            <span className="status-badge">Demo mode</span>
+            <span className="status-badge">On device</span>
           </SettingRow>
 
           <SettingRow
-            title="Voice command demonstration"
-            tip="Hear the Start, Pause, Resume and End command flow used in the hands-free demo."
+            title="On-device voice commands"
+            tip="Enable your microphone to try Start, Pause, Resume, Skip rest and Finish workout. Chrome processes commands using its English voice pack."
           >
-            <button
-              type="button"
-              className="settings-action"
-              disabled={demoBusy}
-              onClick={tryVoiceDemo}
-            >
-              {demoBusy ? "Playing…" : "Try demo"}
-            </button>
+            <VoiceControls
+              voice={voice}
+              hint="Listening. Say “Pause” to test recognition."
+            />
           </SettingRow>
         </div>
       </section>
