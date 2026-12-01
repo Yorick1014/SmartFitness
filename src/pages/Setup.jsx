@@ -117,7 +117,7 @@ export default function Setup({
             <h2 className="preview-chip" id="movement-heading">
               Movement preview
             </h2>
-            <Preview exercise={exercise} />
+            <Preview exercise={exercise} descriptive />
           </div>
           <p className="camera-note">{exercise.cue}</p>
           <div className="card framing-guide">

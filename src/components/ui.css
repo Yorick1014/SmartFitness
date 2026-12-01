@@ -3,8 +3,10 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [role="tab"]:focus-visible,
-[role="slider"]:focus-visible {
-  outline: 2px solid var(--purple);
+[role="slider"]:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 h1[tabindex="-1"]:focus {
@@ -32,10 +34,10 @@ h1[tabindex="-1"]:focus {
 .ui-dialog:focus {
   outline: none;
 }
-.tabs button[data-state="active"] {
-  background: #f0effc;
-  color: #514ba6;
-  border-color: #e5e2f6;
+.tabs:not(.library-filters) button[data-state="active"] {
+  background: var(--pale);
+  color: var(--focus);
+  border-color: #cfdef2;
   font-weight: 500;
 }
 .shortcuts[data-state="inactive"] {
@@ -48,11 +50,11 @@ h1[tabindex="-1"]:focus {
   padding: 2px;
   border: 0;
   border-radius: 999px;
-  background: #d8dbe6;
+  background: var(--input-edge);
   flex-shrink: 0;
 }
 .ui-switch[data-state="checked"] {
-  background: var(--purple);
+  background: var(--accent);
 }
 .ui-switch-thumb {
   display: block;
@@ -76,13 +78,13 @@ h1[tabindex="-1"]:focus {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #8b92a5;
+  color: var(--muted);
   cursor: help;
   flex-shrink: 0;
 }
 .help-tip-btn:hover,
 .help-tip-btn[data-state="delayed-open"] {
-  color: var(--purple);
+  color: var(--accent);
   background: var(--pale);
 }
 .ui-tooltip {
@@ -115,19 +117,19 @@ h1[tabindex="-1"]:focus {
   flex: 1;
   height: 4px;
   border-radius: 99px;
-  background: #e2e3ef;
+  background: var(--line);
 }
 .ui-slider-range {
   position: absolute;
   height: 100%;
   border-radius: inherit;
-  background: var(--purple);
+  background: var(--accent);
 }
 .ui-slider-thumb {
   display: block;
   width: 17px;
   height: 17px;
-  border: 2px solid var(--purple);
+  border: 2px solid var(--accent);
   border-radius: 50%;
   background: white;
   box-shadow: 0 1px 4px #20273f20;
@@ -141,7 +143,7 @@ h1[tabindex="-1"]:focus {
 }
 .ui-progress-indicator {
   height: 100%;
-  background: #a39ce8;
+  background: var(--dark-accent);
 }
 .workout-counter .ui-progress {
   margin-top: 12px;
@@ -150,10 +152,10 @@ h1[tabindex="-1"]:focus {
   height: 4px;
   flex-shrink: 0;
   border-radius: 0;
-  background: #e9e9f6;
+  background: var(--pale);
 }
 .set-drawer > .ui-progress .ui-progress-indicator {
-  background: var(--purple);
+  background: var(--accent);
 }
 .rest-adjustments {
   display: flex;
@@ -164,7 +166,7 @@ h1[tabindex="-1"]:focus {
   min-width: 56px;
   text-align: center;
   font-size: 12px;
-  color: #bac3d8;
+  color: var(--dark-muted);
 }
 .session-plan {
   container-type: inline-size;
@@ -177,7 +179,7 @@ h1[tabindex="-1"]:focus {
   outline: none;
 }
 .number-stepper:has(input:focus-visible) {
-  outline: 2px solid var(--purple);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 @container (max-width: 260px) {

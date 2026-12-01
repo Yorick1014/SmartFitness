@@ -84,8 +84,8 @@ export default function SeriesSetup({
                   <span className="series-grip" aria-hidden="true">
                     <GripVertical size={18} strokeWidth={1.5} />
                   </span>
-                  <div className={`series-thumb ${e.tone}`}>
-                    <Preview exercise={e} />
+                  <div className="series-thumb">
+                    <Preview exercise={e} compact />
                   </div>
                   <div className="series-info">
                     <strong>{e.name}</strong>
@@ -166,8 +166,8 @@ export default function SeriesSetup({
                   type="button"
                   onClick={() => setSeries(addItem(series, e.id))}
                 >
-                  <span className={`pool-icon ${e.tone}`}>
-                    <Preview exercise={e} />
+                  <span className="pool-icon">
+                    <Preview exercise={e} compact />
                   </span>
                   <span className="pool-text">
                     <strong>{e.name}</strong>

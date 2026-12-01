@@ -1,6 +1,13 @@
 import React, { useEffect, useRef } from "react";
 
-const COLORS = ["#6262df", "#9b9ddb", "#bcbcff", "#7eb8a4", "#c9d4f0", "#e8c98a"];
+const COLORS = [
+  "#1261c9",
+  "#79b7ff",
+  "#b9d8ff",
+  "#7eb8a4",
+  "#d8e7f6",
+  "#e8c98a",
+];
 const BURSTS = 3;
 const BURST_GAP = 700;
 const BURST_LIFE = 1600;
@@ -89,7 +96,11 @@ export default function Celebrate({ active = true }) {
 
         const t = age / BURST_LIFE;
         const fade =
-          t < 0.12 ? t / 0.12 : t > 0.55 ? Math.max(0, 1 - (t - 0.55) / 0.45) : 1;
+          t < 0.12
+            ? t / 0.12
+            : t > 0.55
+              ? Math.max(0, 1 - (t - 0.55) / 0.45)
+              : 1;
 
         p.vx *= 0.985;
         p.vy = p.vy * 0.985 + 0.045;
@@ -127,10 +138,6 @@ export default function Celebrate({ active = true }) {
   if (!active) return null;
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="celebrate-canvas"
-      aria-hidden="true"
-    />
+    <canvas ref={canvasRef} className="celebrate-canvas" aria-hidden="true" />
   );
 }

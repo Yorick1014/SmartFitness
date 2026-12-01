@@ -7,56 +7,76 @@
   gap: 10px;
 }
 .series-card {
-  display: flex;
+  container-type: inline-size;
+  display: grid;
   align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
+  grid-template-columns: 16px 56px minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: white;
+  cursor: grab;
+  transition:
+    box-shadow 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.15s ease;
 }
 .series-thumb {
   width: 56px;
   height: 56px;
   flex: 0 0 auto;
-  border-radius: 9px;
-  background: #222c42;
+  border-radius: 5px;
+  background: var(--illustration-panel);
   overflow: hidden;
 }
 .series-info {
-  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 .series-info strong {
-  font-size: 13px;
+  color: var(--ink);
+  font-size: 14px;
 }
 .series-info span {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .series-reps {
-  margin: 0;
-  font-size: 10px;
+  grid-column: 2 / 4;
+  grid-row: 2;
+  justify-self: start;
+  width: 122px;
   color: var(--muted);
-  text-align: center;
 }
-.series-reps input {
-  width: 62px;
-  margin-top: 4px;
-  padding: 8px;
-  text-align: center;
+.series-reps label {
+  margin: 0 0 6px;
+  font-size: 11px;
 }
 .series-order {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: end;
+  align-self: end;
   display: flex;
-  gap: 4px;
+  gap: 6px;
 }
 .series-order button {
-  padding: 6px 9px;
-  font-size: 12px;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+@container (max-width: 307px) {
+  .series-order {
+    grid-column: 2 / 4;
+    grid-row: 3;
+    justify-self: start;
+  }
 }
 .series-remove {
   color: #b04a3a;
@@ -64,7 +84,7 @@
 .series-add {
   width: 100%;
   border-style: dashed;
-  color: var(--purple);
+  color: var(--accent);
   background: transparent;
 }
 .series-pool {
@@ -85,7 +105,7 @@
 }
 .series-progress {
   font-size: 10px;
-  color: #b8c5dc;
+  color: var(--dark-muted);
   background: #ffffff14;
   border-radius: 6px;
   padding: 6px 9px;
@@ -112,30 +132,17 @@
   border-bottom: 0;
 }
 @media (max-width: 540px) {
-  .series-card {
-    flex-wrap: wrap;
-  }
-  .series-info {
-    flex-basis: calc(100% - 70px);
-  }
   .series-pool {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-}
-.series-card {
-  cursor: grab;
-  transition:
-    box-shadow 0.15s ease,
-    opacity 0.15s ease,
-    transform 0.15s ease;
 }
 .series-card.dragging {
   opacity: 0.45;
   cursor: grabbing;
 }
 .series-card.drop-target {
-  border-color: var(--purple);
-  box-shadow: 0 -2px 0 var(--purple) inset;
+  border-color: var(--accent);
+  box-shadow: 0 -2px 0 var(--accent) inset;
   background: var(--pale);
 }
 .series-grip {
@@ -155,8 +162,8 @@
   width: 42px;
   height: 42px;
   flex: 0 0 auto;
-  border-radius: 8px;
-  background: #222c42;
+  border-radius: 5px;
+  background: var(--illustration-panel);
   overflow: hidden;
 }
 .pool-text {
@@ -187,6 +194,7 @@
 }
 .stat-bar .stat-chart {
   width: 70%;
+  max-width: 610px;
   margin: 0 auto;
 }
 .stat-chart {
@@ -199,11 +207,11 @@
   cursor: pointer;
 }
 .bar {
-  fill: #b9bbe6;
+  fill: #3b78c6;
   transition: fill 0.12s ease;
 }
 .bar.active {
-  fill: var(--purple);
+  fill: var(--focus);
 }
 .axis-label {
   font-size: 11px;
@@ -315,6 +323,9 @@
   font-size: 12px;
   font-weight: 600;
 }
+.heatmap .heat-cell.l3 {
+  color: #111b28;
+}
 .heatmap .heat-cell.l4 {
   color: white;
 }
@@ -326,7 +337,7 @@
   width: fit-content;
   min-height: 44px;
   padding: 12px 4px;
-  color: var(--purple);
+  color: var(--accent);
   font-weight: 650;
   cursor: pointer;
 }
@@ -349,19 +360,19 @@
   background: transparent;
 }
 .heat-cell.l0 {
-  background: #ebedf5;
+  background: #edf0f4;
 }
 .heat-cell.l1 {
-  background: #cdd0f1;
+  background: #cae0fc;
 }
 .heat-cell.l2 {
-  background: #9d9ce6;
+  background: #8cbafa;
 }
 .heat-cell.l3 {
-  background: #7b7ae3;
+  background: #4d8cdf;
 }
 .heat-cell.l4 {
-  background: #4f4bd6;
+  background: var(--accent);
 }
 .heat-tip {
   position: absolute;
@@ -381,7 +392,7 @@
   z-index: 3;
 }
 .heat-cell:hover {
-  outline: 2px solid var(--purple);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 .heat-cell:hover .heat-tip {
@@ -390,6 +401,7 @@
 }
 .heatmap-legend {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -446,6 +458,9 @@
   align-items: center;
   gap: 8px;
 }
+.week-picker {
+  margin: 0;
+}
 .week-picker input {
   min-height: 44px;
   padding: 0 10px;
@@ -489,7 +504,7 @@
   margin-top: 16px;
 }
 .summary-cell {
-  background: var(--bg);
+  background: var(--control-tint);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 14px 16px;
@@ -519,72 +534,24 @@
   color: var(--muted);
 }
 .tone-up {
-  color: #2f9e6b;
+  color: #197359;
 }
 .tone-down {
-  color: #d0553f;
+  color: #a5362c;
 }
 .tone-flat {
   color: var(--muted);
 }
-/* Integrate feature controls with the current shared stepper and target sizes. */
-.series-card {
-  display: grid;
-  grid-template-columns: 16px 56px minmax(0, 1fr);
-  gap: 12px;
-  padding: 16px;
-  margin: 0;
-}
-.series-reps {
-  grid-column: 2 / 4;
-  grid-row: 2;
-  justify-self: start;
-  width: 150px;
-  text-align: left;
-}
-.series-reps label {
-  margin: 0 0 6px;
-  font-size: 11px;
-}
-.series-reps .number-stepper input {
-  width: 100%;
-  margin: 0;
-  padding: 6px 2px;
-}
-.series-order {
-  grid-column: 3;
-  grid-row: 2;
-  justify-self: end;
-  align-self: end;
-  gap: 6px;
-}
-.series-order button {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-}
-.heatmap-legend {
-  flex-wrap: wrap;
-}
-@media (max-width: 600px) {
-  .series-order {
-    grid-column: 2 / 4;
-    grid-row: 3;
-    justify-self: start;
+@media (min-width: 1100px) {
+  .series-card {
+    grid-template-columns: 16px 56px minmax(0, 1fr) 116px auto;
+    gap: 10px;
   }
-  .series-info {
-    flex-basis: auto;
+  .series-reps {
+    grid-area: 1 / 4;
+    width: 116px;
   }
-}
-.series-card {
-  container-type: inline-size;
-}
-@container (max-width: 360px) {
   .series-order {
-    grid-column: 2 / 4;
-    grid-row: 3;
-    justify-self: start;
+    grid-area: 1 / 5;
   }
 }

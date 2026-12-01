@@ -46,10 +46,7 @@ export default function Library({
   return (
     <>
       <header className="library-header">
-        <div>
-          <h1>Exercise library</h1>
-          <p>Choose a camera-supported exercise to start a workout.</p>
-        </div>
+        <h1>Exercise library</h1>
         <button className="library-series" onClick={onStartSeries}>
           <ListPlus size={19} aria-hidden="true" /> Build a series
         </button>
@@ -112,16 +109,10 @@ export default function Library({
           <div className="exercise-grid">
             {list.map((e) => {
               const camera = supportsCamera(e.id);
-              const isRecent = recentIds.includes(e.id);
               const isFavorite = favoriteIds.includes(e.id);
               return (
                 <article className="exercise-card" key={e.id}>
-                  <div className={`exercise-art ${e.tone}`}>
-                    {camera && (
-                      <span className="exercise-camera">
-                        <Video size={15} aria-hidden="true" /> Camera counting
-                      </span>
-                    )}
+                  <div className="exercise-art">
                     <button
                       className="favorite"
                       aria-label={
@@ -142,13 +133,14 @@ export default function Library({
                     <Preview exercise={e} />
                   </div>
                   <div className="exercise-body">
-                    <h3>{e.name}</h3>
+                    <h2>{e.name}</h2>
                     <div className="meta">
                       {e.equipment} · {e.primary.join(" · ")}
                     </div>
-                    <p>{e.desc}</p>
-                    {isRecent && filter === "all" && (
-                      <span className="exercise-recent">Recently used</span>
+                    {camera && (
+                      <span className="exercise-camera">
+                        <Video size={14} aria-hidden="true" /> Camera counting
+                      </span>
                     )}
                     <div className="actions">
                       <button
@@ -159,7 +151,7 @@ export default function Library({
                       </button>
                       {camera && (
                         <button
-                          className="primary"
+                          className="exercise-setup-action"
                           aria-label={`Set up ${e.name}`}
                           onClick={() => onSelect(e)}
                         >

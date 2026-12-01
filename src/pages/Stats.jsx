@@ -3,19 +3,6 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { exercises } from "../domain/library";
 import { weekMix, weekSummary, monthSummary } from "../domain/stats";
 
-const palette = [
-  "#6262df",
-  "#8f7bec",
-  "#59c4a5",
-  "#f0a35e",
-  "#e46a8b",
-  "#5fa8e0",
-  "#b07be0",
-  "#7fd47f",
-  "#e0c05f",
-  "#a0a8c0",
-];
-
 const isoDay = (date) => {
   const d = new Date(date);
   const m = `${d.getMonth() + 1}`.padStart(2, "0");
@@ -147,7 +134,7 @@ function PieChart({ mix }) {
     const start = angle;
     const end = angle + sweep;
     angle = end;
-    return { ...m, start, end, color: palette[i % palette.length] };
+    return { ...m, start, end, color: `var(--chart-series-${(i % 11) + 1})` };
   });
   const active = hover != null ? slices[hover] : null;
   const top = slices.slice(0, 3);

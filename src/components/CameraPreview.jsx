@@ -21,7 +21,7 @@ function drawPose(canvas, width, height, joints) {
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, width, height);
   if (!joints) return;
-  ctx.strokeStyle = "#c6c7ff";
+  ctx.strokeStyle = "#acd4ff";
   ctx.lineWidth = 3;
   for (const [start, end] of bones) {
     const a = joints[start];
@@ -38,7 +38,7 @@ function drawPose(canvas, width, height, joints) {
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
   }
-  ctx.fillStyle = "#f3f2ff";
+  ctx.fillStyle = "#f7fbff";
   for (const joint of joints) {
     if (!joint || joint.score < minJointConfidence) continue;
     ctx.beginPath();

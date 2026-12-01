@@ -347,11 +347,11 @@ export default function App() {
               <h1>{exercise.name}</h1>
               <p>{exercise.primary.join(" · ")}</p>
             </header>
-            <div className="setup-grid">
+            <div className="setup-grid exercise-details">
               <div className="setup-preview">
-                <Preview exercise={exercise} />
+                <Preview exercise={exercise} descriptive />
               </div>
-              <div className="card">
+              <div className="card exercise-instructions">
                 <h2>{exercise.equipment}</h2>
                 <p>{exercise.desc}</p>
                 <ol>
