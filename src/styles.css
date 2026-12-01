@@ -1544,28 +1544,6 @@ input[aria-invalid="true"] {
   height: 100%;
   object-fit: contain;
 }
-.camera-controls {
-  position: absolute;
-  z-index: 5;
-  bottom: 88px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100% - 32px);
-  padding: 8px 12px;
-  border-radius: 12px;
-  text-align: center;
-  color: white;
-  background: #111929ed;
-}
-.camera-controls p {
-  margin: 0;
-  font-size: 13px;
-}
-.camera-controls button {
-  margin: 6px 3px 0;
-  min-height: 44px;
-}
 .workout-start-actions {
   display: grid;
   gap: 8px;
@@ -1635,13 +1613,11 @@ input[aria-invalid="true"] {
   border-radius: 8px;
   padding: 6px 8px;
 }
-.camera-controls button,
 .workout-voice button {
   color: #f3f2ff;
   background: #303b56;
   border-color: #7f88a8;
 }
-.camera-controls button:hover:not(:disabled),
 .workout-voice button:hover:not(:disabled) {
   background: #434e6b;
 }
@@ -1905,9 +1881,6 @@ input[aria-invalid="true"] {
   }
   .overlay .big {
     line-height: 1;
-  }
-  .camera-controls {
-    bottom: 72px;
   }
 }
 @media (max-width: 540px) {

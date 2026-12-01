@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import * as engine from "../domain/session";
 import {
+  applyCameraFrame,
   applySession,
   createSeriesSession,
   endSession,
@@ -21,33 +22,26 @@ export function useWorkout() {
     );
     return () => clearInterval(timer);
   }, [!!session, countdown, session?.status === "completed"]);
-  const onPose = useCallback(({ tracking, rep, observed = false }) => {
-    setSession((s) => {
-      if (!s || s.status === "completed") return s;
-      const changedTracking = engine.setTracking(s, tracking);
-      const next =
-        Boolean(s.poseObserved) === observed
-          ? changedTracking
-          : { ...changedTracking, poseObserved: observed };
-      return rep ? applySession(next, engine.addRep) : next;
-    });
+  const onPose = useCallback((frame) => {
+    setSession((s) => applyCameraFrame(s, frame));
   }, []);
-  function start(exercise, plan) {
-    setSession(
-      engine.createSession(
-        exercise.id,
-        Number(plan.reps),
-        Number(plan.sets),
-        Number(plan.rest),
-      ),
+
+  function start(exercise, plan, manual) {
+    const next = engine.createSession(
+      exercise.id,
+      Number(plan.reps),
+      Number(plan.sets),
+      Number(plan.rest),
     );
-    setCountdown(3);
+    setSession(manual ? engine.continueManually(next) : next);
+    setCountdown(manual ? 0 : 3);
   }
-  function startSeries(items) {
+
+  function startSeries(items, manual) {
     const next = createSeriesSession(items);
     if (!next) return;
-    setSession(next);
-    setCountdown(3);
+    setSession(manual ? engine.continueManually(next) : next);
+    setCountdown(manual ? 0 : 3);
   }
 
   return {
@@ -56,6 +50,12 @@ export function useWorkout() {
     start,
     startSeries,
     onPose,
+    continueManually: () => {
+      setCountdown(0);
+      setSession((s) => (s ? engine.continueManually(s) : s));
+    },
+    addManualRep: () => setSession((s) => applySession(s, engine.addManualRep)),
+    finishSet: () => setSession((s) => applySession(s, engine.finishSet)),
     setPaused: (paused) => {
       setSession((s) =>
         s ? (paused ? engine.pause(s) : engine.resume(s)) : s,

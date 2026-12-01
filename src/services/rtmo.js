@@ -47,13 +47,25 @@ export async function createRtmoTracker() {
         bgr[i + pixels] = rgba[i * 4 + 1];
         bgr[i + pixels * 2] = rgba[i * 4];
       }
+      // Sample the center of the original image, outside the letterbox padding.
+      let light = 0;
+      for (let row = 1; row <= 8; row++) {
+        const y = Math.floor(top + (row * height * scale) / 9);
+        for (let column = 1; column <= 8; column++) {
+          const x = Math.floor(left + (column * width * scale) / 9);
+          const i = 4 * (y * size + x);
+          light +=
+            0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2];
+        }
+      }
+      light /= 64;
       const { dets, keypoints } = await session.run({ input });
       const people = Array.from(
         { length: dets.dims[1] },
         (_, index) => index,
       ).filter((index) => dets.data[index * 5 + 4] >= detectionThreshold);
       if (people.length !== 1)
-        return { joints: null, multiple: people.length > 1 };
+        return { joints: null, multiple: people.length > 1, light };
 
       const count = keypoints.dims[2];
       const joints = Array.from({ length: count }, (_, index) => {
@@ -64,7 +76,7 @@ export async function createRtmoTracker() {
           score: keypoints.data[offset + 2],
         };
       });
-      return { joints, multiple: false };
+      return { joints, multiple: false, light };
     },
     release: () => session.release(),
   };

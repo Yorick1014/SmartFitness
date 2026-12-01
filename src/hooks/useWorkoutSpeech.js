@@ -1,27 +1,17 @@
 import { useEffect, useEffectEvent } from "react";
+import { isManual } from "../domain/session";
+import { interruptionCue, speakFeedback } from "../services/speech";
 
 export function useWorkoutSpeech(session, countdown, settings, exerciseName) {
-  const speak = useEffectEvent((text) => {
-    if (!settings.speech || !("speechSynthesis" in window)) return;
-    const synthesis = window.speechSynthesis;
-    synthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    const localEnglish = synthesis
-      .getVoices()
-      .find((voice) => voice.localService && voice.lang.startsWith("en"));
-    if (localEnglish) utterance.voice = localEnglish;
-    utterance.volume = settings.volume ?? 0.7;
-    synthesis.speak(utterance);
-  });
-
   const announceWorkout = useEffectEvent(() => {
-    if (!session || countdown) return;
-    if (session.status === "completed") return speak("Workout complete.");
-    if (session.status === "paused") return speak("Workout paused.");
+    if (!session || !settings.speech || countdown) return;
+    const say = (text) => speakFeedback(text, { volume: settings.volume });
+    if (session.status === "completed") return say("Workout complete.");
+    if (session.status === "paused") return say("Workout paused.");
     if (session.status === "resting")
-      return speak(`Rest. ${session.restRemaining} seconds.`);
-    if (!session.tracking && !session.reps) return;
-    speak(
+      return say(`Rest. ${session.restRemaining} seconds.`);
+    if (!session.tracking && !isManual(session)) return;
+    say(
       session.setReps
         ? `${session.setReps}. ${session.target - session.setReps} remaining.`
         : `${exerciseName}. ${session.target} repetitions.`,
@@ -38,17 +28,14 @@ export function useWorkoutSpeech(session, countdown, settings, exerciseName) {
     settings.speech,
   ]);
 
-  const needsFraming =
-    session?.status === "active" &&
-    session.poseObserved &&
-    !session.tracking &&
-    !countdown;
+  const announceInterruption = useEffectEvent(() => {
+    if (session?.status === "active" && settings.speech)
+      speakFeedback(interruptionCue(session.setReps), {
+        volume: settings.volume,
+      });
+  });
+  const interrupted = session?.trackingStatus === "interrupted";
   useEffect(() => {
-    if (!needsFraming || !settings.speech) return;
-    const timer = setTimeout(
-      () => speak("Tracking lost. Keep your body in view."),
-      1500,
-    );
-    return () => clearTimeout(timer);
-  }, [needsFraming, settings.speech]);
+    if (interrupted) announceInterruption();
+  }, [interrupted]);
 }

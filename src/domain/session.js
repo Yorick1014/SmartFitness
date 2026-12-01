@@ -23,6 +23,8 @@ function createSession(exercise, target, sets = 1, restInterval = 60) {
     status: "active",
     pausedFrom: null,
     tracking: false,
+    trackingStatus: "waiting",
+    countingMode: "camera",
     interruptions: 0,
   };
 }
@@ -33,23 +35,63 @@ function nextSet(s) {
     setReps: 0,
     restRemaining: 0,
     tracking: false,
+    trackingStatus: isManual(s) ? "manual" : "waiting",
+    trackingLostAt: undefined,
+    trackingFoundAt: undefined,
+    trackingResumedAt: undefined,
     status: "active",
   };
 }
-function addRep(s) {
-  if (s.status !== "active" || !s.tracking) return s;
-  const next = { ...s, reps: s.reps + 1, setReps: s.setReps + 1 };
-  if (next.setReps < next.target) return next;
-  next.completedSets++;
-  next.setResults = [...s.setResults, next.setReps];
+export const isManual = (s) =>
+  s.countingMode === "manual" || s.countingMode === "mixed";
+
+export function continueManually(s) {
+  if (s.status !== "active" || isManual(s)) return s;
+  return {
+    ...s,
+    countingMode: s.reps ? "mixed" : "manual",
+    tracking: false,
+    trackingStatus: "manual",
+    trackingLostAt: undefined,
+    trackingFoundAt: undefined,
+    trackingResumedAt: undefined,
+  };
+}
+
+function completeSet(s) {
+  const next = {
+    ...s,
+    completedSets: s.completedSets + 1,
+    setResults: [...s.setResults, s.setReps],
+  };
   if (next.currentSet >= next.sets) return { ...next, status: "completed" };
   if (!next.restInterval) return nextSet(next);
   return { ...next, status: "resting", restRemaining: next.restInterval };
 }
+
+function countRep(s) {
+  const next = { ...s, reps: s.reps + 1, setReps: s.setReps + 1 };
+  return next.setReps < next.target ? next : completeSet(next);
+}
+
+function addRep(s) {
+  return s.status === "active" && s.tracking && !isManual(s) ? countRep(s) : s;
+}
+
+export function addManualRep(s) {
+  return s.status === "active" && isManual(s) ? countRep(s) : s;
+}
+
+export function finishSet(s) {
+  return s.status === "active" && isManual(s) ? completeSet(s) : s;
+}
+
+const countActiveTime = (s) => s.tracking || isManual(s);
+
 function tick(s, seconds = 1) {
   if (
     !["active", "resting"].includes(s.status) ||
-    (s.status === "active" && !s.tracking)
+    (s.status === "active" && !countActiveTime(s))
   )
     return s;
   let next = { ...s };
@@ -61,7 +103,7 @@ function tick(s, seconds = 1) {
         restElapsed: next.restElapsed + 1,
       };
       if (!next.restRemaining) next = nextSet(next);
-    } else if (next.status === "active" && next.tracking) {
+    } else if (next.status === "active" && countActiveTime(next)) {
       next = { ...next, elapsed: next.elapsed + 1 };
     } else break;
   }

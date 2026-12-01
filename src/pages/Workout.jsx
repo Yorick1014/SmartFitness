@@ -1,30 +1,49 @@
 import React, { useState, useEffect, useRef } from "react";
 import NumberStepper from "../components/NumberStepper";
-import { Plus, Minus, X } from "lucide-react";
+import { CameraOff, Plus, Minus, X } from "lucide-react";
 import { exercises } from "../domain/library";
 import Progress from "../components/Progress";
 import CameraPreview from "../components/CameraPreview";
+import {
+  TrackingRecovery,
+  TrackingStatus,
+} from "../components/TrackingFeedback";
+import { isManual } from "../domain/session";
+import { isFloorExercise } from "../domain/pose";
 import VoiceControls from "../components/VoiceControls";
 export default function Workout({
-  exercise,
+  exercise: current,
   workout,
   loads,
   setLoads,
   previous,
-  overlay = true,
+  camera,
   voice,
   cameraEnable,
   onEnd,
 }) {
   const { session: s, countdown } = workout;
   const isSeries = s.kind === "series";
-  const current = isSeries
-    ? exercises.find((item) => item.id === s.exercise) || exercise
-    : exercise;
   const nextMove = isSeries
     ? exercises.find((item) => item.id === s.items[s.itemIndex + 1]?.exercise)
     : null;
   const [log, setLog] = useState(false);
+  const [rechecking, setRechecking] = useState(false);
+  const manual = isManual(s);
+  const endedTrackingAt =
+    s.trackingStatus === "interrupted" ? s.trackingLostAt : undefined;
+  const showingGuide =
+    rechecking === endedTrackingAt && endedTrackingAt !== undefined;
+  const manualButton = useRef(null);
+  const focusManual = useRef(false);
+  const pauseButton = useRef(null);
+  const recoveryHeading = useRef(null);
+  useEffect(() => {
+    if (manual && focusManual.current) {
+      focusManual.current = false;
+      manualButton.current?.focus();
+    }
+  }, [manual]);
   const setLogToggle = useRef(null);
   const setLogHeading = useRef(null);
   function closeLog() {
@@ -58,9 +77,9 @@ export default function Workout({
   const resting = s.status === "resting",
     paused = s.status === "paused",
     onBreak = resting || (paused && s.pausedFrom === "resting");
-  const gettingReady = Boolean(
-    countdown && s.tracking && s.status === "active",
-  );
+  const active = s.status === "active";
+  const interrupted = active && endedTrackingAt !== undefined;
+  const gettingReady = Boolean(countdown && s.tracking && active);
   return (
     <section className={`workout-stage ${log ? "show-log" : ""}`}>
       <div className="workout-canvas">
@@ -71,7 +90,9 @@ export default function Workout({
               Move {s.itemIndex + 1} of {s.items.length}
             </span>
           )}
-          <span className="preview-chip">Camera counting</span>
+          <span className="preview-chip">
+            {manual ? "Manual counting" : "Camera counting"}
+          </span>
           <p className="workout-time">{format(s.elapsed)} active</p>
           <div className="workout-voice">
             {voice.availability === "available" ? (
@@ -87,14 +108,15 @@ export default function Workout({
             )}
           </div>
         </div>
-        <CameraPreview
-          exercise={current}
-          activeSet={!countdown && s.status === "active" ? s.currentSet : null}
-          onPose={workout.onPose}
-          overlay={overlay}
-          enableButton={cameraEnable}
-          showControls={!resting && !paused}
-        />
+        {manual ? (
+          <div className="manual-background" aria-hidden="true" />
+        ) : (
+          <CameraPreview
+            camera={camera}
+            guide={showingGuide}
+            floor={isFloorExercise(current.id)}
+          />
+        )}
         <aside className="workout-counter">
           <span>REPS REMAINING</span>
           <strong>{s.target - s.setReps}</strong>
@@ -117,10 +139,59 @@ export default function Workout({
               ? `Get ready: ${countdown}`
               : resting
                 ? `Set ${s.currentSet} complete. Resting.`
-                : !s.tracking
-                  ? "Waiting for camera tracking."
-                  : `Set ${s.currentSet} of ${s.sets}. ${s.target - s.setReps} repetitions remaining.`}
+                : `Set ${s.currentSet} of ${s.sets}. ${s.target - s.setReps} repetitions remaining.`}
         </p>
+        {active && !manual && (
+          <TrackingStatus
+            session={s}
+            camera={camera}
+            active={active}
+            countdown={countdown}
+          />
+        )}
+        {interrupted && (
+          <TrackingRecovery
+            count={s.setReps}
+            exercise={current}
+            camera={camera}
+            cameraEnable={cameraEnable}
+            rechecking={showingGuide}
+            onRecheck={() => {
+              setRechecking(endedTrackingAt);
+              camera.enable();
+              recoveryHeading.current?.focus();
+            }}
+            headingRef={recoveryHeading}
+            onManual={() => {
+              focusManual.current = true;
+              workout.continueManually();
+            }}
+            onPause={() => {
+              workout.setPaused(true);
+              pauseButton.current?.focus();
+            }}
+          />
+        )}
+        {active && manual && (
+          <section className="manual-counting" aria-labelledby="manual-heading">
+            <CameraOff size={22} aria-hidden="true" />
+            <h2 id="manual-heading">Counting manually</h2>
+            <p>
+              {s.setReps} of {s.target} reps logged
+            </p>
+            <div className="manual-actions">
+              <button
+                className="primary"
+                ref={manualButton}
+                onClick={workout.addManualRep}
+              >
+                <Plus size={19} aria-hidden="true" />
+                Add rep
+              </button>
+              <button onClick={workout.finishSet}>Finish set</button>
+            </div>
+          </section>
+        )}
         {(gettingReady || resting || paused) && (
           <div className="overlay">
             {gettingReady ? (
@@ -184,7 +255,8 @@ export default function Workout({
         )}
         <div className="workout-dock">
           <button
-            disabled={Boolean(countdown && !paused)}
+            ref={pauseButton}
+            disabled={gettingReady}
             onClick={workout.pause}
           >
             {paused ? "Resume" : "Pause"}
@@ -236,7 +308,11 @@ export default function Workout({
             {Array.from({ length: s.sets }, (_, i) => {
               const done = i < s.completedSets;
               const current = !done && i + 1 === s.currentSet;
-              const reps = done ? s.target : current ? s.setReps : 0;
+              const reps = done
+                ? (s.setResults[i] ?? s.target)
+                : current
+                  ? s.setReps
+                  : 0;
               return (
                 <section
                   className={`set-card ${done ? "done" : current ? "current" : ""}`}

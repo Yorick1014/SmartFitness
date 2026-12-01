@@ -30,7 +30,7 @@ export function applySession(session, action) {
         ...session.results,
         {
           exercise: session.exercise,
-          reps: session.target,
+          reps: next.setResults.at(-1),
           totalTarget: session.target,
           elapsed: next.elapsed - session.itemStartedElapsed,
           status: "completed",
@@ -70,4 +70,57 @@ export function endSession(session) {
         ]
       : session.results;
   return { ...session, results, status: "completed" };
+}
+
+const interruptionDelay = 1500;
+const recoveryDelay = 500;
+const recoveryNoticeDuration = 4000;
+
+export function applyCameraFrame(session, { tracking, rep, failed, now }) {
+  if (!session || session.status !== "active" || engine.isManual(session))
+    return session;
+
+  const { trackingStatus, trackingLostAt, trackingFoundAt, trackingResumedAt } =
+    session;
+  if (!tracking) {
+    const lostAt = trackingLostAt ?? now;
+    const status =
+      failed ||
+      trackingStatus === "interrupted" ||
+      now - lostAt >= interruptionDelay
+        ? "interrupted"
+        : "framing";
+    if (
+      trackingStatus === status &&
+      trackingLostAt === lostAt &&
+      trackingFoundAt === undefined
+    )
+      return session;
+    return {
+      ...engine.setTracking(session, false),
+      trackingStatus: status,
+      trackingLostAt: lostAt,
+      trackingFoundAt: undefined,
+      trackingResumedAt: undefined,
+    };
+  }
+  if (trackingStatus === "good") {
+    const current =
+      now - trackingResumedAt >= recoveryNoticeDuration
+        ? { ...session, trackingResumedAt: undefined }
+        : session;
+    return rep ? applySession(current, engine.addRep) : current;
+  }
+
+  const recovering = trackingLostAt !== undefined;
+  if (recovering && trackingFoundAt === undefined)
+    return { ...session, trackingFoundAt: now };
+  if (recovering && now - trackingFoundAt < recoveryDelay) return session;
+  return {
+    ...engine.setTracking(session, true),
+    trackingStatus: "good",
+    trackingLostAt: undefined,
+    trackingFoundAt: undefined,
+    trackingResumedAt: trackingStatus === "interrupted" ? now : undefined,
+  };
 }

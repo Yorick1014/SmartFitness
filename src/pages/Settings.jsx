@@ -1,9 +1,12 @@
-import React, { useState } from "react";
+import React from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import * as Switch from "@radix-ui/react-switch";
-import * as Slider from "@radix-ui/react-slider";
 import { CircleHelp } from "lucide-react";
 import VoiceControls from "../components/VoiceControls";
+import {
+  SpeechVolume,
+  SettingSwitch,
+  TestSpeechButton,
+} from "../components/SpeechSettings";
 
 function HelpTip({ text }) {
   return (
@@ -45,46 +48,9 @@ function SettingRow({ title, tip, children }) {
   );
 }
 
-function Toggle({ checked, onChange, label }) {
-  return (
-    <Switch.Root
-      className="ui-switch"
-      checked={checked}
-      onCheckedChange={onChange}
-      aria-label={label}
-    >
-      <Switch.Thumb className="ui-switch-thumb" />
-    </Switch.Root>
-  );
-}
-
 export default function Settings({ settings, onChange, voice }) {
-  const [testBusy, setTestBusy] = useState(false);
-  const volumePct = Math.round((settings.volume ?? 0.7) * 100);
-
   function patch(partial) {
     onChange({ ...settings, ...partial });
-  }
-
-  function speak(text, { onEnd, onError } = {}) {
-    if (!("speechSynthesis" in window)) return false;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.volume = settings.volume ?? 0.7;
-    if (onEnd) utterance.onend = onEnd;
-    if (onError) utterance.onerror = onError;
-    window.speechSynthesis.speak(utterance);
-    return true;
-  }
-
-  function testSpeech() {
-    if (testBusy) return;
-    setTestBusy(true);
-    const ok = speak("Three remaining. Rest. Sixty seconds.", {
-      onEnd: () => setTestBusy(false),
-      onError: () => setTestBusy(false),
-    });
-    if (!ok) setTestBusy(false);
   }
 
   return (
@@ -105,7 +71,7 @@ export default function Settings({ settings, onChange, voice }) {
             title="Spoken counts and alerts"
             tip="Hear remaining reps, rest prompts, pause and completion cues while you train."
           >
-            <Toggle
+            <SettingSwitch
               checked={!!settings.speech}
               label="Spoken counts and alerts"
               onChange={(speech) => patch({ speech })}
@@ -116,48 +82,24 @@ export default function Settings({ settings, onChange, voice }) {
             title="Speech volume"
             tip="Set how loud spoken workout feedback plays."
           >
-            <div className="volume-control">
-              <Slider.Root
-                className="ui-slider"
-                min={0}
-                max={100}
-                step={5}
-                value={[volumePct]}
-                onValueChange={([value]) => patch({ volume: value / 100 })}
-              >
-                <Slider.Track className="ui-slider-track">
-                  <Slider.Range className="ui-slider-range" />
-                </Slider.Track>
-                <Slider.Thumb
-                  className="ui-slider-thumb"
-                  aria-label="Speech volume"
-                />
-              </Slider.Root>
-              <span className="volume-value" aria-hidden="true">
-                {volumePct}%
-              </span>
-            </div>
+            <SpeechVolume
+              volume={settings.volume}
+              onChange={(volume) => patch({ volume })}
+            />
           </SettingRow>
 
           <SettingRow
             title="Test spoken feedback"
             tip="Play a short sample so you can check volume and voice before a workout."
           >
-            <button
-              type="button"
-              className="settings-action"
-              disabled={testBusy}
-              onClick={testSpeech}
-            >
-              {testBusy ? "Playing…" : "Test speech"}
-            </button>
+            <TestSpeechButton volume={settings.volume} />
           </SettingRow>
 
           <SettingRow
             title="Skeleton overlay"
             tip="Show the detected joints and skeleton on the live camera preview."
           >
-            <Toggle
+            <SettingSwitch
               checked={settings.overlay !== false}
               label="Skeleton overlay"
               onChange={(overlay) => patch({ overlay })}

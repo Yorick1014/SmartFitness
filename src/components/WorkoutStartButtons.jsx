@@ -7,7 +7,7 @@ export default function WorkoutStartButtons({ disabled, voice }) {
   return (
     <div className="workout-start-actions">
       <p id={cameraHint} className="counting-hint">
-        Camera access is required. Reps are counted on this device.
+        Check your camera or count reps manually.
       </p>
       <button
         className="primary start-mode"
@@ -17,7 +17,7 @@ export default function WorkoutStartButtons({ disabled, voice }) {
         disabled={disabled}
       >
         <Video size={18} aria-hidden="true" />
-        Begin camera workout
+        Check camera
         <ArrowRight size={16} aria-hidden="true" />
       </button>
       <div className="workout-start-extras">
@@ -26,7 +26,7 @@ export default function WorkoutStartButtons({ disabled, voice }) {
           hint={
             disabled
               ? "Listening. Add a move to start a workout."
-              : "Listening. Say “Start” to begin the planned workout."
+              : "Listening. Say “Start” to open the camera check."
           }
         />
       </div>

@@ -94,6 +94,40 @@ const profiles = {
 
 export const supportsCamera = (exercise) => Object.hasOwn(profiles, exercise);
 
+const bodySides = [
+  [5, 7, 9, 11, 13, 15],
+  [6, 8, 10, 12, 14, 16],
+];
+
+export const isFloorExercise = (id) => id === "pushups" || id === "situps";
+
+export function checkFraming(joints, width, height, floor = false) {
+  if (!joints) return { visible: 0, fullBody: false, distance: null };
+  const margin = Math.min(width, height) * 0.025;
+  const inFrame = (joint) =>
+    joint?.score >= minJointConfidence &&
+    joint.x >= margin &&
+    joint.x <= width - margin &&
+    joint.y >= margin &&
+    joint.y <= height - margin;
+  const head = joints.slice(0, 5).find(inFrame);
+  const [left, right] = bodySides.map((side) =>
+    side.map((index) => joints[index]).filter(inFrame),
+  );
+  const side = left.length >= right.length ? left : right;
+  const visible = side.length + Number(Boolean(head));
+  if (visible < 7) return { visible, fullBody: false, distance: null };
+
+  const points = [...side, head];
+  const xs = points.map(({ x }) => x);
+  const ys = points.map(({ y }) => y);
+  const xSpan = (Math.max(...xs) - Math.min(...xs)) / width;
+  const ySpan = (Math.max(...ys) - Math.min(...ys)) / height;
+  const span = floor ? Math.max(xSpan, ySpan) : ySpan;
+  const distance = span < 0.24 ? "far" : span > 0.86 ? "near" : "good";
+  return { visible, fullBody: true, distance };
+}
+
 export function createPoseCounter(exercise) {
   const profile = profiles[exercise];
   if (!supportsCamera(exercise))
