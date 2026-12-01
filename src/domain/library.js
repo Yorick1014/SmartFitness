@@ -157,7 +157,7 @@ const exercises = [
     steps: [
       "Stand with your feet about hip-width apart.",
       "Step one foot backward and bend both knees through a comfortable range.",
-      "Return to standing. Complete one leg at a time in this demo; one return is one rep.",
+      "Return to standing. Complete one leg at a time. Each return to standing completes one rep.",
     ],
   },
   {
@@ -263,10 +263,9 @@ function normalizeAccess(raw = {}) {
     : Array.isArray(raw.history)
       ? raw.history.map((s) => s.exercise)
       : [];
-  const savedRecent = clean(recent).slice(0, 5);
   return {
     favorites: clean(raw.favorites),
-    recent: savedRecent.length ? savedRecent : ["curls", "squats", "pushups"],
+    recent: clean(recent).slice(0, 5),
   };
 }
 function recordRecent(recent, id) {

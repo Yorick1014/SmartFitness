@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   exercises,
   findExercises,
@@ -6,64 +6,74 @@ import {
 } from "../domain/library";
 import Preview from "../components/Preview";
 import * as Tabs from "@radix-ui/react-tabs";
-import { Star } from "lucide-react";
+import { ArrowRight, ListPlus, Search, Star, Video } from "lucide-react";
 import FilterSelect from "../components/FilterSelect";
-import RecentBanner from "../components/RecentBanner";
+import { supportsCamera } from "../domain/pose";
+
+export const initialLibraryFilters = {
+  query: "",
+  muscle: "all",
+  equipment: "all",
+  filter: "all",
+};
+
 export default function Library({
   data,
+  filters,
+  setFilters,
   onFavorite,
   onSelect,
   onDetails,
   onStartSeries,
 }) {
-  const [query, setQuery] = useState(""),
-    [muscle, setMuscle] = useState("all"),
-    [equipment, setEquipment] = useState("all"),
-    [filter, setFilter] = useState("all");
+  const { query, muscle, equipment, filter } = filters;
+  const refine = (key, value) =>
+    setFilters((current) => ({ ...current, [key]: value }));
   const recentIds = data.recent;
   const favoriteIds = data.favorites;
+  const hasFilters = Boolean(
+    query.trim() || muscle !== "all" || equipment !== "all",
+  );
   let list = findExercises({ query, muscle, equipment });
-  if (filter === "recent") list = list.filter((e) => recentIds.includes(e.id));
+  if (filter === "recent")
+    list = prioritizedExercises(
+      list.filter((e) => recentIds.includes(e.id)),
+      recentIds,
+    );
   else if (filter === "favorites")
     list = list.filter((e) => favoriteIds.includes(e.id));
   else list = prioritizedExercises(list, recentIds, favoriteIds);
   return (
     <>
-      <header>
-        <h1>Exercise library</h1>
-        <p>Find your next move.</p>
+      <header className="library-header">
+        <div>
+          <h1>Exercise library</h1>
+          <p>Choose a camera-supported exercise to start a workout.</p>
+        </div>
+        <button className="library-series" onClick={onStartSeries}>
+          <ListPlus size={19} aria-hidden="true" /> Build a series
+        </button>
       </header>
-      <RecentBanner onStartSeries={onStartSeries} />
-      <Tabs.Root value={filter} onValueChange={setFilter}>
+      <Tabs.Root
+        value={filter}
+        onValueChange={(value) => refine("filter", value)}
+      >
         <div className="library-head">
-          <div className="library-head-left">
-            <div className="section-heading">
-              <h2>All exercises</h2>
-              <span role="status" aria-atomic="true">
-                {list.length} of {exercises.length}
-              </span>
-            </div>
-            <Tabs.List
-              className="library-filters tabs"
-              aria-label="Exercise library views"
-            >
-              <Tabs.Trigger value="all">All</Tabs.Trigger>
-              <Tabs.Trigger value="recent">Recently used</Tabs.Trigger>
-              <Tabs.Trigger value="favorites">Favourites</Tabs.Trigger>
-            </Tabs.List>
-          </div>
           <div className="filters">
-            <input
-              type="search"
-              aria-label="Search exercises"
-              placeholder="Search exercises or muscles"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
+            <div className="library-search">
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Search exercises"
+                placeholder="Search exercises or muscles"
+                value={query}
+                onChange={(e) => refine("query", e.target.value)}
+              />
+            </div>
             <FilterSelect
               label="Muscle group"
               value={muscle}
-              onChange={setMuscle}
+              onChange={(value) => refine("muscle", value)}
               options={[
                 { value: "all", label: "All muscle groups" },
                 ...[...new Set(exercises.map((e) => e.group))].map((value) => ({
@@ -75,7 +85,7 @@ export default function Library({
             <FilterSelect
               label="Equipment"
               value={equipment}
-              onChange={setEquipment}
+              onChange={(value) => refine("equipment", value)}
               options={[
                 { value: "all", label: "All equipment" },
                 ...[...new Set(exercises.map((e) => e.equipment))].map(
@@ -84,17 +94,33 @@ export default function Library({
               ]}
             />
           </div>
+          <div className="library-views">
+            <Tabs.List
+              className="library-filters tabs"
+              aria-label="Exercise library views"
+            >
+              <Tabs.Trigger value="all">All</Tabs.Trigger>
+              <Tabs.Trigger value="recent">Recent</Tabs.Trigger>
+              <Tabs.Trigger value="favorites">Favourites</Tabs.Trigger>
+            </Tabs.List>
+            <span className="library-count" role="status" aria-atomic="true">
+              {list.length} {list.length === 1 ? "exercise" : "exercises"}
+            </span>
+          </div>
         </div>
         <Tabs.Content value={filter}>
           <div className="exercise-grid">
             {list.map((e) => {
+              const camera = supportsCamera(e.id);
               const isRecent = recentIds.includes(e.id);
               const isFavorite = favoriteIds.includes(e.id);
               return (
                 <article className="exercise-card" key={e.id}>
                   <div className={`exercise-art ${e.tone}`}>
-                    {isRecent && (
-                      <span className="badge-recent">Recently used</span>
+                    {camera && (
+                      <span className="exercise-camera">
+                        <Video size={15} aria-hidden="true" /> Camera counting
+                      </span>
                     )}
                     <button
                       className="favorite"
@@ -113,26 +139,33 @@ export default function Library({
                         aria-hidden="true"
                       />
                     </button>
-                    <button
-                      className="art-button"
-                      aria-label={`View ${e.name}`}
-                      onClick={() => onDetails(e)}
-                    >
-                      <Preview exercise={e} />
-                    </button>
+                    <Preview exercise={e} />
                   </div>
                   <div className="exercise-body">
                     <h3>{e.name}</h3>
-                    <p className="accent">{e.primary.join(" · ")}</p>
-                    <p>{e.desc}</p>
                     <div className="meta">
-                      {e.equipment} · {e.view}
+                      {e.equipment} · {e.primary.join(" · ")}
                     </div>
+                    <p>{e.desc}</p>
+                    {isRecent && filter === "all" && (
+                      <span className="exercise-recent">Recently used</span>
+                    )}
                     <div className="actions">
-                      <button onClick={() => onDetails(e)}>Details</button>
-                      <button className="primary" onClick={() => onSelect(e)}>
-                        Start setup →
+                      <button
+                        aria-label={`Details for ${e.name}`}
+                        onClick={() => onDetails(e)}
+                      >
+                        Details
                       </button>
+                      {camera && (
+                        <button
+                          className="primary"
+                          aria-label={`Set up ${e.name}`}
+                          onClick={() => onSelect(e)}
+                        >
+                          Set up <ArrowRight size={16} aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -141,16 +174,29 @@ export default function Library({
           </div>
           {!list.length && (
             <div className="card empty">
-              <h2>No exercises found</h2>
+              <h2>
+                {hasFilters
+                  ? "No matching exercises"
+                  : filter === "favorites"
+                    ? "No favourites yet"
+                    : "No recent exercises yet"}
+              </h2>
+              <p>
+                {hasFilters
+                  ? "Try a different search or clear your filters."
+                  : filter === "favorites"
+                    ? "Select the star on an exercise to save it here."
+                    : "Start a workout and the exercise will appear here."}
+              </p>
               <button
-                onClick={() => {
-                  setQuery("");
-                  setMuscle("all");
-                  setEquipment("all");
-                  setFilter("all");
-                }}
+                onClick={() =>
+                  setFilters({
+                    ...initialLibraryFilters,
+                    filter: hasFilters ? filter : "all",
+                  })
+                }
               >
-                Clear filters
+                {hasFilters ? "Clear filters" : "Browse all exercises"}
               </button>
             </div>
           )}

@@ -97,7 +97,7 @@ export const supportsCamera = (exercise) => Object.hasOwn(profiles, exercise);
 export function createPoseCounter(exercise) {
   const profile = profiles[exercise];
   if (!supportsCamera(exercise))
-    throw new Error("This exercise uses manual counting.");
+    throw new Error("Camera tracking is unavailable for this exercise.");
 
   const rising = profile.target > profile.start;
   let phase = 0;

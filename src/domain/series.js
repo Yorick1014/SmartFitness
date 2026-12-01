@@ -1,27 +1,25 @@
-import { exercises } from "./library.js";
-
-const valid = (id) => exercises.some((e) => e.id === id);
+import { supportsCamera } from "./pose.js";
 const clampReps = (value) => {
   const n = Math.round(Number(value));
   return Number.isFinite(n) ? Math.max(1, Math.min(100, n)) : 10;
 };
-const defaults = ["curls", "squats", "pushups"];
 
-function createSeries(
-  items = defaults.map((id) => ({ exercise: id, reps: 10 })),
-) {
+function createSeries(items = []) {
   return normalizeSeries(items);
 }
 
 function normalizeSeries(items) {
   if (!Array.isArray(items)) return [];
   return items
-    .filter((item) => item && valid(item.exercise))
+    .filter((item) => item && supportsCamera(item.exercise))
     .map((item) => ({ exercise: item.exercise, reps: clampReps(item.reps) }));
 }
 
 function addItem(series, exerciseId) {
-  if (!valid(exerciseId) || series.some((i) => i.exercise === exerciseId))
+  if (
+    !supportsCamera(exerciseId) ||
+    series.some((i) => i.exercise === exerciseId)
+  )
     return series;
   return [...series, { exercise: exerciseId, reps: 10 }];
 }

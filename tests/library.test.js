@@ -77,15 +77,11 @@ test("recentExercises maps valid ids to exercise objects in order and drops inva
   assert.deepEqual(library.recentExercises([]), []);
   assert.deepEqual(library.recentExercises(undefined), []);
 });
-test("new and previously empty recent lists start with default exercise shortcuts", () => {
-  assert.deepEqual(library.normalizeAccess().recent, [
-    "curls",
-    "squats",
-    "pushups",
-  ]);
+test("new and previously empty recent lists contain no exercises", () => {
+  assert.deepEqual(library.normalizeAccess().recent, []);
   assert.deepEqual(
     library.normalizeAccess({ recent: [], favorites: ["rows"] }).recent,
-    ["curls", "squats", "pushups"],
+    [],
   );
   assert.deepEqual(
     library.normalizeAccess({ recent: ["rows", "curls"] }).recent,

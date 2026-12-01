@@ -1,11 +1,11 @@
 import React from "react";
 import { poses } from "./poses";
-export default function Preview({ exercise, moving = false, overlay = true }) {
+export default function Preview({ exercise }) {
   const p =
     poses[exercise.id] ||
     (exercise.id === "situps" ? poses.crunches : poses.curls);
   return (
-    <div className={`motion-preview ${moving ? "moving" : ""}`}>
+    <div className="motion-preview">
       <svg
         className="pose-svg"
         viewBox="0 0 220 220"
@@ -13,7 +13,7 @@ export default function Preview({ exercise, moving = false, overlay = true }) {
         aria-hidden="true"
       >
         <ellipse cx="110" cy="205" rx="82" ry="5" fill="#ffffff08" />
-        <g className="body-motion">
+        <g>
           <circle cx={p.head[0]} cy={p.head[1]} r="15" fill="#bcbcff" />
           <path
             d={p.body}
@@ -35,26 +35,24 @@ export default function Preview({ exercise, moving = false, overlay = true }) {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {overlay && (
-            <g>
-              <path
-                d={`${p.body} ${p.arms} ${p.legs}`}
-                stroke="#b4b1ff"
-                strokeWidth="2"
+          <g>
+            <path
+              d={`${p.body} ${p.arms} ${p.legs}`}
+              stroke="#b4b1ff"
+              strokeWidth="2"
+            />
+            {p.joints.map(([x, y], i) => (
+              <circle
+                key={i}
+                cx={x}
+                cy={y}
+                r="3.5"
+                fill="#d7d4ff"
+                stroke="#6262df"
+                strokeWidth="1.4"
               />
-              {p.joints.map(([x, y], i) => (
-                <circle
-                  key={i}
-                  cx={x}
-                  cy={y}
-                  r="3.5"
-                  fill="#d7d4ff"
-                  stroke="#6262df"
-                  strokeWidth="1.4"
-                />
-              ))}
-            </g>
-          )}
+            ))}
+          </g>
         </g>
       </svg>
     </div>

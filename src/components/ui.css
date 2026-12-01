@@ -4,7 +4,7 @@ input:focus-visible,
 select:focus-visible,
 [role="tab"]:focus-visible,
 [role="slider"]:focus-visible {
-  outline: 1.5px solid #9791c8;
+  outline: 2px solid var(--purple);
   outline-offset: 3px;
 }
 h1[tabindex="-1"]:focus {
@@ -177,7 +177,7 @@ h1[tabindex="-1"]:focus {
   outline: none;
 }
 .number-stepper:has(input:focus-visible) {
-  outline: 1.5px solid #9791c8;
+  outline: 2px solid var(--purple);
   outline-offset: 3px;
 }
 @container (max-width: 260px) {
@@ -191,10 +191,6 @@ h1[tabindex="-1"]:focus {
   .plan-field .number-stepper {
     width: 100%;
   }
-}
-.workout-stage button:focus-visible {
-  outline: 1px solid #b8b1df;
-  outline-offset: 3px;
 }
 .number-stepper button {
   display: grid;

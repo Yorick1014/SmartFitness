@@ -124,6 +124,9 @@ function polar(cx, cy, r, angle) {
   return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
 }
 function slicePath(cx, cy, r, start, end) {
+  if (end - start >= Math.PI * 2) {
+    return `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
+  }
   const [x1, y1] = polar(cx, cy, r, start);
   const [x2, y2] = polar(cx, cy, r, end);
   const large = end - start > Math.PI ? 1 : 0;
@@ -154,7 +157,7 @@ function PieChart({ mix }) {
         className="stat-chart"
         viewBox={`0 0 ${size} ${size}`}
         role="img"
-        aria-label="Share of moves this week"
+        aria-label="Share of repetitions by exercise"
       >
         {slices.map((s, i) => (
           <path
@@ -182,7 +185,7 @@ function PieChart({ mix }) {
         )}
       </svg>
       <ul className="pie-top">
-        <li className="pie-top-head">Top moves</li>
+        <li className="pie-top-head">Share of reps</li>
         {top.map((s) => (
           <li key={s.exercise}>
             <span className="dot" style={{ background: s.color }} />
@@ -200,11 +203,11 @@ function PieChart({ mix }) {
 function Heatmap({ grid }) {
   const levels = ["l0", "l1", "l2", "l3", "l4"];
   return (
-    <div className="heatmap-wrap">
+    <div className="heatmap-wrap" aria-hidden="true">
       <div className="heatmap">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
           <span className="heatmap-dow" key={d}>
-            {d[0]}
+            {d}
           </span>
         ))}
         {Array.from({ length: grid.leading }, (_, i) => (
@@ -216,6 +219,7 @@ function Heatmap({ grid }) {
             className={`heat-cell ${levels[c.level]}`}
             title={`${c.date.toLocaleDateString()} · ${c.reps} reps`}
           >
+            {c.day}
             <span className="heat-tip">{c.reps}</span>
           </span>
         ))}
@@ -231,6 +235,32 @@ function Heatmap({ grid }) {
         </span>
       </div>
     </div>
+  );
+}
+
+function DailyTotals({ days, label = "Daily totals" }) {
+  if (!days.length)
+    return <p className="stat-empty">No reps logged this month.</p>;
+  return (
+    <details className="stat-data">
+      <summary>{label}</summary>
+      <dl>
+        {days.map(({ date, reps }) => (
+          <div key={isoDay(date)}>
+            <dt>
+              {date.toLocaleDateString(undefined, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+              })}
+            </dt>
+            <dd>
+              {reps} {reps === 1 ? "rep" : "reps"}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }
 
@@ -272,10 +302,10 @@ function WeekView({ history }) {
     <>
       <section className="card stat-panel stat-bar">
         <div className="stat-head">
-          <h2>This week</h2>
+          <h2>Reps by day</h2>
           <div className="week-controls">
             <label className="week-picker">
-              <span className="sr-only">Pick a day</span>
+              <span className="sr-only">Choose a day in the week to view</span>
               <input
                 type="date"
                 value={isoDay(ref)}
@@ -296,6 +326,7 @@ function WeekView({ history }) {
           {rangeLabel} · {summary.total} reps
         </span>
         <BarChart days={summary.days} />
+        <DailyTotals days={summary.days} />
       </section>
       <div className="stats-grid">
         <section className="card stat-panel">
@@ -321,16 +352,19 @@ function WeekView({ history }) {
               unit=" reps"
             />
             <SummaryStat
-              label="Est. calories"
-              value={summary.calories}
-              unit=" kcal"
-            />
-            <SummaryStat
               label="vs last week"
-              value={`${summary.changePct > 0 ? "+" : ""}${summary.changePct}`}
-              unit="%"
+              value={
+                summary.prevTotal
+                  ? `${summary.changePct > 0 ? "+" : ""}${summary.changePct}`
+                  : "—"
+              }
+              unit={summary.prevTotal ? "%" : undefined}
               tone={summary.change}
-              hint={`last week ${summary.prevTotal} reps`}
+              hint={
+                summary.prevTotal
+                  ? `last week ${summary.prevTotal} reps`
+                  : "No reps last week"
+              }
             />
           </div>
         </section>
@@ -371,12 +405,16 @@ function MonthView({ history }) {
           </button>
         </div>
         <Heatmap grid={grid} />
+        <DailyTotals
+          days={grid.cells.filter(({ reps }) => reps > 0)}
+          label="Daily totals on training days"
+        />
       </section>
       <section className="card stat-panel">
         <div className="section-heading">
           <h2>Month summary</h2>
         </div>
-        <div className="summary-grid summary-grid-3">
+        <div className="summary-grid">
           <SummaryStat
             label="Total reps"
             value={summary.total}
@@ -386,11 +424,6 @@ function MonthView({ history }) {
             label="Avg / day"
             value={summary.avgPerDay}
             unit=" reps"
-          />
-          <SummaryStat
-            label="Est. calories"
-            value={summary.calories}
-            unit=" kcal"
           />
         </div>
       </section>

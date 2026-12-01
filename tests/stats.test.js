@@ -19,6 +19,19 @@ const history = [
   { date: "not-a-date", exercise: "curls", reps: 3 },
 ];
 
+test("training history includes real workouts and excludes saved simulations", () => {
+  const camera = { ...history[0], countingMode: "camera" };
+  const manual = { ...history[1], countingMode: "manual" };
+  const mixed = { ...history[2], countingMode: "mixed" };
+  const simulated = { ...history[3], simulated: true };
+  const demo = { ...history[0], countingMode: "demo" };
+  const saved = [simulated, camera, demo, manual, mixed];
+  const training = stats.trainingHistory(saved);
+  assert.deepEqual(training, [camera, manual, mixed]);
+  assert.equal(saved.length, 5);
+  assert.equal(stats.weekSummary(training, now, now).total, 25);
+});
+
 test("weekDays groups reps Monday through Sunday", () => {
   const days = stats.weekDays(history, now);
   assert.equal(days.length, 7);
@@ -75,12 +88,11 @@ test("exerciseReps handles single and series records", () => {
   assert.equal(stats.exerciseReps(null), 0);
 });
 
-test("weekSummary computes totals, average, calories and change", () => {
+test("weekSummary computes totals and average", () => {
   const summary = stats.weekSummary(history, now, now);
   assert.equal(summary.total, 25);
   assert.equal(summary.activeDays, 2);
   assert.equal(summary.avgPerDay, 8.3); // 25 reps over 3 elapsed days
-  assert.equal(summary.calories, Math.round(25 * stats.KCAL_PER_REP));
 });
 
 test("weekSummary reports no previous week as full increase", () => {
@@ -110,7 +122,6 @@ test("monthSummary aggregates the selected month", () => {
   const summary = stats.monthSummary(history, now, now);
   assert.equal(summary.total, 124); // 99 + 15 + 10, invalid date skipped
   assert.equal(summary.activeDays, 3);
-  assert.equal(summary.calories, Math.round(124 * stats.KCAL_PER_REP));
   assert.ok(summary.grid.cells.length === 31);
 });
 

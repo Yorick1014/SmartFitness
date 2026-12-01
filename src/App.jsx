@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import NavIcon from "./components/NavIcon";
 import Dialog from "./components/Dialog";
-import Library from "./pages/Library";
+import Library, { initialLibraryFilters } from "./pages/Library";
 import Setup from "./pages/Setup";
 import SeriesSetup from "./pages/SeriesSetup";
 import Workout, { format } from "./pages/Workout";
@@ -9,9 +9,10 @@ import Stats from "./pages/Stats";
 import Settings from "./pages/Settings";
 import Preview from "./components/Preview";
 import Celebrate from "./components/Celebrate";
-import SummaryCorrections from "./components/SummaryCorrections";
 import { exercises, toggleFavorite, recordRecent } from "./domain/library";
 import { createSeries, buildSeriesSessions } from "./domain/series";
+import { supportsCamera } from "./domain/pose";
+import { trainingHistory } from "./domain/stats";
 import { load, persist } from "./services/storage";
 import { useWorkout } from "./hooks/useWorkout";
 import { useVoiceCommands } from "./hooks/useVoiceCommands";
@@ -21,12 +22,28 @@ const countingLabels = {
   camera: "Camera",
   manual: "Manual",
   mixed: "Camera + manual",
-  demo: "Demo",
 };
+
+function NoHistory({ statistics, onBrowse }) {
+  return (
+    <section className="card empty first-session">
+      <h2>{statistics ? "No training data yet" : "No saved workouts yet"}</h2>
+      <p>
+        {statistics
+          ? "Save a workout to see your weekly and monthly activity."
+          : "Your workouts appear here after you review and save them."}
+      </p>
+      <button className="primary" onClick={onBrowse}>
+        Browse exercises
+      </button>
+    </section>
+  );
+}
 
 export default function App() {
   const [data, setData] = useState(load),
     [page, setPage] = useState("library"),
+    [libraryFilters, setLibraryFilters] = useState(initialLibraryFilters),
     [exercise, setExercise] = useState(exercises[0]),
     [plan, setPlan] = useState({
       sets: 3,
@@ -39,12 +56,16 @@ export default function App() {
     [error, setError] = useState(""),
     [leaveGuard, setLeaveGuard] = useState(false),
     [resumeAfterGuard, setResumeAfterGuard] = useState(false);
+  const history = useMemo(() => trainingHistory(data.history), [data.history]);
   const workout = useWorkout(),
     s = workout.session,
     active = page === "workout" && Boolean(s) && s.status !== "completed",
-    previous = data.history.find((r) => r.exercise === exercise.id);
+    previous = history.find((r) => r.exercise === exercise.id);
+  const reachedTarget = s && s.completedSets === s.sets;
   const startForm = useRef(null);
   const cameraEnable = useRef(null);
+  const previousView = useRef("library");
+  const view = s?.status === "completed" ? "summary" : page;
   const voice = useVoiceCommands(
     active || ["setup", "seriesSetup", "settings"].includes(page),
     handleCommand,
@@ -90,12 +111,15 @@ export default function App() {
     if (command === "end") openLeaveGuard();
   }
   useEffect(() => {
+    if (previousView.current === view) return;
+    previousView.current = view;
+    window.scrollTo(0, 0);
     const heading = document.querySelector("main h1");
     if (heading) {
       heading.setAttribute("tabindex", "-1");
       heading.focus({ preventScroll: true });
     }
-  }, [page, s?.status === "completed"]);
+  }, [view]);
   function update(next) {
     try {
       persist(next);
@@ -108,17 +132,18 @@ export default function App() {
   }
   function select(e) {
     setExercise(e);
-    setPage("setup");
+    setPage(supportsCamera(e.id) ? "setup" : "details");
   }
-  function start(countingMode) {
+  function start() {
+    if (!supportsCamera(exercise.id)) return;
     update({ ...data, recent: recordRecent(data.recent, exercise.id) });
     setLoads(
       Array.from({ length: Number(plan.sets) }, () => Number(plan.load) || 0),
     );
-    workout.start(exercise, plan, countingMode);
+    workout.start(exercise, plan);
     setPage("workout");
   }
-  function startSeries(countingMode) {
+  function startSeries() {
     const items = buildSeriesSessions(series, plan.rest);
     if (!items.length) return;
     update({
@@ -128,7 +153,7 @@ export default function App() {
         data.recent,
       ),
     });
-    workout.startSeries(items, countingMode);
+    workout.startSeries(items);
     setPage("workout");
   }
   function save() {
@@ -158,11 +183,7 @@ export default function App() {
             ...record,
             id: crypto.randomUUID(),
             date: new Date().toISOString(),
-            countingMode:
-              s.countingMode === "manual" && s.cameraReps
-                ? "mixed"
-                : s.countingMode,
-            simulated: s.countingMode === "demo",
+            countingMode: "camera",
           },
           ...data.history,
         ],
@@ -185,12 +206,15 @@ export default function App() {
   }, [s]);
   return (
     <div className={`shell ${active ? "immersive" : ""}`}>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <aside className="sidebar">
         <div className="brand">
-          <b>ϟ</b>
+          <b aria-hidden="true">ϟ</b>
           <strong>SmartFitness</strong>
         </div>
-        <nav>
+        <nav aria-label="Main">
           {[
             ["library", "Workout"],
             ["history", "History"],
@@ -200,7 +224,16 @@ export default function App() {
             <button
               key={id}
               aria-label={label}
-              aria-current={page === id ? "page" : undefined}
+              aria-current={
+                page === id
+                  ? "page"
+                  : id === "library" &&
+                      ["setup", "details", "seriesSetup", "workout"].includes(
+                        page,
+                      )
+                    ? "location"
+                    : undefined
+              }
               onClick={() => (s ? openLeaveGuard() : setPage(id))}
             >
               <NavIcon name={label} />
@@ -209,7 +242,7 @@ export default function App() {
           ))}
         </nav>
       </aside>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {error && (
           <div role="alert" className="notice notice-error">
             <div className="notice-copy">
@@ -231,14 +264,14 @@ export default function App() {
             title={
               s.status === "completed"
                 ? "Save or discard first"
-                : "Workout still in progress"
+                : "End workout?"
             }
             onCancel={closeLeaveGuard}
           >
             <p>
               {s.status === "completed"
                 ? "This session isn’t stored until you choose."
-                : "End this session to review it, or continue training."}
+                : "You can review and save the reps you’ve logged so far."}
             </p>
             {s.status !== "completed" && voice.status === "listening" && (
               <p>Say “Confirm finish” or “Cancel”.</p>
@@ -256,6 +289,8 @@ export default function App() {
         {page === "library" && (
           <Library
             data={data}
+            filters={libraryFilters}
+            setFilters={setLibraryFilters}
             onFavorite={(id) =>
               update({ ...data, favorites: toggleFavorite(data.favorites, id) })
             }
@@ -281,7 +316,9 @@ export default function App() {
         )}
         {page === "details" && (
           <>
-            <button onClick={() => setPage("library")}>← Exercises</button>
+            <button className="text-button" onClick={() => setPage("library")}>
+              ← Exercises
+            </button>
             <header>
               <h1>{exercise.name}</h1>
               <p>{exercise.primary.join(" · ")}</p>
@@ -298,14 +335,20 @@ export default function App() {
                     <li key={t}>{t}</li>
                   ))}
                 </ol>
-                <p>{exercise.setup}</p>
                 {previous && <p>Last session: {previous.reps} reps</p>}
-                <button
-                  className="primary wide"
-                  onClick={() => select(exercise)}
-                >
-                  Start setup →
-                </button>
+                {supportsCamera(exercise.id) ? (
+                  <>
+                    <p>{exercise.setup}</p>
+                    <button
+                      className="primary"
+                      onClick={() => select(exercise)}
+                    >
+                      Set up workout
+                    </button>
+                  </>
+                ) : (
+                  <p>Camera counting is unavailable for this exercise.</p>
+                )}
               </div>
             </div>
           </>
@@ -326,12 +369,18 @@ export default function App() {
           s &&
           (s.status === "completed" ? (
             <>
-              <Celebrate />
+              {reachedTarget && <Celebrate />}
               <header>
-                <h1>Session complete</h1>
+                <h1>
+                  {reachedTarget ? "Session complete" : "Review your session"}
+                </h1>
               </header>
               <section className="card summary">
-                <div className="success">✓</div>
+                {reachedTarget && (
+                  <div className="success" aria-hidden="true">
+                    ✓
+                  </div>
+                )}
                 {s.kind === "series" ? (
                   <>
                     <h2>Exercise series</h2>
@@ -400,10 +449,6 @@ export default function App() {
                     </p>
                   </>
                 )}
-                <SummaryCorrections
-                  session={s}
-                  onChange={workout.correctSummary}
-                />
                 <div className="actions">
                   <button
                     onClick={() => {
@@ -430,6 +475,7 @@ export default function App() {
               overlay={data.settings.overlay !== false}
               voice={voice}
               cameraEnable={cameraEnable}
+              onEnd={openLeaveGuard}
             />
           ))}
         {page === "history" && (
@@ -437,62 +483,76 @@ export default function App() {
             <header>
               <h1>History</h1>
             </header>
-            <div className="card history">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Exercise</th>
-                    <th>Date</th>
-                    <th>Sets</th>
-                    <th>Reps</th>
-                    <th>Time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.history.map((r) => {
-                    const isSeries = r.kind === "series";
-                    const name = isSeries
-                      ? `Series · ${r.items.length} moves`
-                      : exercises.find((e) => e.id === r.exercise)?.name ||
-                        r.exercise;
-                    return (
-                      <tr key={r.id}>
-                        <td>
-                          {name}
-                          {isSeries && r.results && (
+            {history.length ? (
+              <div className="card history">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Workout</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Sets / moves</th>
+                      <th scope="col">Reps</th>
+                      <th scope="col">Active time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {history.map((r) => {
+                      const isSeries = r.kind === "series";
+                      const name = isSeries
+                        ? `Series · ${r.items.length} moves`
+                        : exercises.find((e) => e.id === r.exercise)?.name ||
+                          r.exercise;
+                      return (
+                        <tr key={r.id}>
+                          <td>
+                            {name}
+                            {isSeries && r.results && (
+                              <small>
+                                {r.results
+                                  .map(
+                                    (x) =>
+                                      exercises.find((e) => e.id === x.exercise)
+                                        ?.name || x.exercise,
+                                  )
+                                  .join(" · ")}
+                              </small>
+                            )}
                             <small>
-                              {r.results
-                                .map(
-                                  (x) =>
-                                    exercises.find((e) => e.id === x.exercise)
-                                      ?.name || x.exercise,
-                                )
-                                .join(" · ")}
+                              {r.restInterval || 0}s rest
+                              {countingLabels[r.countingMode] &&
+                                ` · ${countingLabels[r.countingMode]}`}
                             </small>
-                          )}
-                          <small>
-                            {r.restInterval || 0}s rest ·{" "}
-                            {countingLabels[r.countingMode] ?? "Demo"}
-                          </small>
-                        </td>
-                        <td>{new Date(r.date).toLocaleDateString()}</td>
-                        <td>
-                          {r.completedSets ?? 1} / {r.sets || 1}
-                        </td>
-                        <td>
-                          {r.reps} / {r.totalTarget || r.target}
-                        </td>
-                        <td>{format(r.elapsed)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              {!data.history.length && <p className="empty">No sessions yet</p>}
-            </div>
+                          </td>
+                          <td>{new Date(r.date).toLocaleDateString()}</td>
+                          <td>
+                            {r.completedSets ?? 1} / {r.sets || 1}
+                          </td>
+                          <td>
+                            {r.reps} / {r.totalTarget || r.target}
+                          </td>
+                          <td>{format(r.elapsed)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <NoHistory onBrowse={() => setPage("library")} />
+            )}
           </>
         )}
-        {page === "stats" && <Stats history={data.history} />}
+        {page === "stats" &&
+          (history.length ? (
+            <Stats history={history} />
+          ) : (
+            <>
+              <header>
+                <h1>Statistics</h1>
+              </header>
+              <NoHistory statistics onBrowse={() => setPage("library")} />
+            </>
+          ))}
         {page === "settings" && (
           <Settings
             settings={data.settings}

@@ -41,6 +41,11 @@ async function setup() {
     console.log("RTMO-L is ready.");
     return;
   }
+  if (process.argv[2] === "--check") {
+    throw new Error(
+      "Run npm run setup:pose to install the verified camera model.",
+    );
+  }
   await mkdir(modelDirectory, { recursive: true });
   const temp = await mkdtemp(path.join(modelDirectory, ".setup-"));
   try {

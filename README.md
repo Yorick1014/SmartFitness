@@ -1,10 +1,10 @@
 # SmartFitness
 
-SmartFitness is a local desktop workout app for CS3483. Plan single exercises or series, track movements with the camera, control a session by voice, and review saved workouts.
+SmartFitness is a browser-based workout app. Plan single exercises or series, track movements with the camera, control a session by voice, and review saved workouts.
 
 ## Quick start
 
-Requires **Node.js 22.12+**, npm, and Chrome with WebGPU and on-device speech support. The model setup command uses `unzip`.
+Requires **Node.js 22.12+**, npm, and Chrome with WebGPU. Voice commands use Chrome’s on-device speech recognition. The model setup command uses `unzip`.
 
 ```sh
 git clone https://github.com/Yorick1014/SmartFitness.git
@@ -14,7 +14,7 @@ npm run setup:pose
 npm run dev
 ```
 
-Open **http://127.0.0.1:4173** in Chrome. On macOS, `Launch SmartFitness.command` starts the app after dependencies and the optional camera model are set up.
+Open **http://127.0.0.1:4173** in Chrome. On macOS, `Launch SmartFitness.command` starts the app after dependencies and the pose model are set up.
 
 ```sh
 npm test           # session and library rules
@@ -22,15 +22,15 @@ npm run build      # production bundle → dist/
 npm run preview    # serve production build on port 4174
 ```
 
-If port 4173 is busy, stop the old prototype/server first. Keep the same URL/port to retain browser-local history. Vite can use the next port automatically; check its printed URL.
+If port 4173 is busy, stop the other server on that port first. Keep the same URL/port to retain browser-local history. Vite can use the next port automatically; check its printed URL.
 
 ## Camera counting
 
-Camera counting supports **biceps curls, squats, push-ups, shoulder presses, and sit-ups**, including series composed of these moves. Every library exercise supports manual counting.
+Camera counting supports **biceps curls, squats, push-ups, shoulder presses, and sit-ups**, including series composed of these moves. Other library exercises provide movement guides.
 
 The setup command downloads OpenMMLab’s [RTMO-L Body7 ONNX archive](https://github.com/open-mmlab/mmpose/blob/main/configs/body_2d_keypoint/rtmo/body7/rtmo_body7.md), verifies its SHA-256, and saves the model at `public/models/rtmo-l.onnx`. If you already have the archive, run `npm run setup:pose -- /path/to/archive.zip`. You can also extract `end2end.onnx` to the model path yourself. Install the model before building the production bundle.
 
-Choose a supported exercise, select **Begin camera workout**, and select **Enable camera**. Follow that exercise’s framing guide. The preview shows the skeleton, measured angle, and movement phase. Tracking waits when joints disappear or multiple people enter the frame. **Use manual counting** retains your progress. Video stays in the browser, and History stores workout summaries.
+Choose a supported exercise, select **Begin camera workout**, and select **Enable camera**. Follow the framing guide until the countdown starts. The preview shows the skeleton, measured angle, and movement cue. Counting pauses when tracking is lost or multiple people enter the frame. If the camera fails, select **Retry camera** to continue the same workout. Video stays in the browser, and History stores workout summaries.
 
 ## Voice controls
 
@@ -41,19 +41,17 @@ Enable **Spoken counts and alerts** in Settings for rep counts, rest cues, and t
 ## Workout
 
 - Pick sets, reps per set, rest seconds and optional load in kg.
-- A simulated workout adds one rep every three seconds. Camera and manual counting advance only when a rep is detected or entered.
-- Reps remaining count down and rest starts automatically when the target is met. In a simulated workout, **Finish set** also marks the current set complete.
+- The pose tracker counts complete movements. Rest starts automatically when the rep target is met.
 - **Sets** opens the log: current set, previous load, editable kg and completed reps.
-- Use **Add rep** and **Remove rep** to correct the current set. The session summary also lets you correct each set or move before saving.
 - Pause freezes active work or rest. Adjust the current break by 15 seconds using minus/plus, including while paused; reducing it to zero advances to the next set. Adjustments are limited to 10 minutes. Skip rest when ready. End early to review/save the work completed.
-- History, favourites, recent exercises and settings stay in this browser. Existing `smartfitness.v1` history is retained.
+- History, favourites, recent exercises and settings stay in this browser. Existing `smartfitness.v1` data is retained. History and Statistics exclude previously saved simulations.
 
 ## Code map
 
 ```
 src/
   pages/        Library, setup and workout React screens
-  components/   Reusable animated preview and pose geometry
+  components/   Exercise illustrations and live camera preview
   hooks/        Workout lifecycle and timer cleanup
   domain/       Pure session rules and exercise catalogue
   services/     Browser storage, RTMO-L inference and local speech recognition
@@ -74,8 +72,8 @@ Setup fields adapt to narrow cards. Rest minus/plus controls always adjust by 15
 
 ## Exercise series and statistics
 
-- **Start series setup** creates an ordered list of moves. Add/remove exercises, reorder by dragging or the arrow controls, and choose a rep target for each move.
+- **Build a series** opens an empty plan. Add or remove camera-supported exercises, reorder by dragging or the arrow controls, and choose a rep target for each move.
 - Each move is one set. The configured rest is used between moves; pause, skip and ±15-second rest adjustments work as in individual workouts.
 - A series summary preserves the full planned rep target even if ended early. Saving stores each move's result for history and statistics.
-- **Statistics** includes weekly repetitions, exercise mix, monthly activity and period navigation. Calorie figures use a fixed demonstration estimate per repetition; they are not measured energy expenditure.
+- **Statistics** includes weekly repetitions, exercise mix, monthly activity and period navigation.
 - Library views filter all/recent/favourite exercises. The five most recent unique exercises and favourites receive priority in the all-exercise view.

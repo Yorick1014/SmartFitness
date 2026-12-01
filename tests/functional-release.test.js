@@ -1,11 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createPoseCounter, supportsCamera } from "../src/domain/pose.js";
-import { createSession } from "../src/domain/session.js";
+import { addRep, createSession, setTracking } from "../src/domain/session.js";
 import {
   applySession,
-  correctActiveRep,
-  correctSummaryRep,
   createSeriesSession,
   endSession,
 } from "../src/domain/workout.js";
@@ -44,6 +42,11 @@ for (const [exercise, from, to, frame] of [
     const reps = [to, to, from, from, to, to, from, from, from, from].map(
       (angle) => count.update(frame(angle)).rep,
     );
+    const session = reps.reduce(
+      (s, rep) => (rep ? addRep(setTracking(s, true)) : s),
+      createSession(exercise, 2, 1, 0),
+    );
+    assert.equal(session.reps, 1);
     assert.deepEqual(
       reps.flatMap((rep, index) => (rep ? [index] : [])),
       [7],
@@ -51,43 +54,21 @@ for (const [exercise, from, to, frame] of [
   });
 }
 
-test("manual corrections work while camera tracking is missing and cannot go below zero", () => {
-  const session = createSession("squats", 3, 2, 10, "camera");
-  assert.equal(correctActiveRep(session, -1), session);
-  const corrected = correctActiveRep(session, 1);
-  assert.equal(corrected.reps, 1);
-  assert.equal(corrected.tracking, false);
-  assert.equal(correctActiveRep(corrected, -1).reps, 0);
-});
-
-test("camera series advances at zero rest and corrections update its saved result", () => {
-  let session = createSeriesSession(
-    [
-      { exercise: "squats", target: 1, rest: 0 },
-      { exercise: "curls", target: 2, rest: 0 },
-    ],
-    "camera",
-  );
-  assert.equal(session.countingMode, "camera");
-  assert.equal(session.tracking, false);
-  session = correctActiveRep(session, 1);
+test("ending a camera series preserves only its detected reps", () => {
+  let session = createSeriesSession([
+    { exercise: "squats", target: 1, rest: 0 },
+    { exercise: "curls", target: 2, rest: 0 },
+  ]);
+  session = applySession(setTracking(session, true), addRep);
   assert.equal(session.exercise, "curls");
-  assert.equal(session.results[0].reps, 1);
-  session = endSession(correctActiveRep(session, 1));
-  session = correctSummaryRep(session, 0, 0);
-  assert.equal(session.results[0].reps, 0);
+  assert.equal(session.tracking, false);
+  session = endSession(session);
+  assert.deepEqual(
+    session.results.map((result) => result.reps),
+    [1, 0],
+  );
   assert.equal(session.reps, 1);
   assert.equal(session.totalTarget, 3);
-});
-
-test("a corrected set summary can record extra or missed reps", () => {
-  let session = createSession("squats", 1, 2, 0, "manual");
-  session = correctActiveRep(correctActiveRep(session, 1), 1);
-  assert.equal(session.status, "completed");
-  session = correctSummaryRep(session, 0, 2);
-  assert.deepEqual(session.setResults, [2, 1]);
-  assert.equal(session.reps, 3);
-  assert.equal(session.totalTarget, 2);
 });
 
 test("voice recognizes exact intent in full phrases and ignores incidental speech", () => {

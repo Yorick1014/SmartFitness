@@ -21,8 +21,8 @@ function repeat(counter, angles) {
   return angles.map((angle) => counter.update(sidePose(angle)).rep);
 }
 
-test("camera mode advances active time and rest independently of detected reps", () => {
-  let session = createSession("squats", 1, 2, 4, "camera");
+test("a new workout advances active time and rest independently of detected reps", () => {
+  let session = createSession("squats", 1, 2, 4);
   assert.equal(tick(session, 3), session);
   session = tick(setTracking(session, true), 9);
   assert.equal(session.reps, 0);
@@ -34,11 +34,10 @@ test("camera mode advances active time and rest independently of detected reps",
   assert.equal(session.reps, 1);
 });
 
-test("manual mode accepts explicit reps and never generates timed reps", () => {
-  const session = tick(createSession("squats", 3, 1, 0, "manual"), 12);
-  assert.equal(session.elapsed, 12);
-  assert.equal(session.reps, 0);
-  assert.equal(addRep(session).reps, 1);
+test("no rep can be added while camera tracking is unavailable", () => {
+  const session = createSession("squats", 3, 1, 0);
+  assert.equal(session.tracking, false);
+  assert.equal(addRep(session), session);
 });
 
 test("squat counting requires stable standing, bottom and return phases", () => {

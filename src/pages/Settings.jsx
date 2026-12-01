@@ -90,8 +90,8 @@ export default function Settings({ settings, onChange, voice }) {
   return (
     <Tooltip.Provider delayDuration={250}>
       <header>
-        <h1>Make it feel like you.</h1>
-        <p>Simple preferences for a more comfortable workout.</p>
+        <h1>Settings</h1>
+        <p>Manage workout feedback, display, and voice controls.</p>
       </header>
 
       <section className="card settings-card">
@@ -114,7 +114,7 @@ export default function Settings({ settings, onChange, voice }) {
 
           <SettingRow
             title="Speech volume"
-            tip="Set how loud spoken feedback plays. Applies to workout cues and demos."
+            tip="Set how loud spoken workout feedback plays."
           >
             <div className="volume-control">
               <Slider.Root
@@ -155,7 +155,7 @@ export default function Settings({ settings, onChange, voice }) {
 
           <SettingRow
             title="Skeleton overlay"
-            tip="Show pose guide lines on the exercise preview to help keep form on track."
+            tip="Show the detected joints and skeleton on the live camera preview."
           >
             <Toggle
               checked={settings.overlay !== false}

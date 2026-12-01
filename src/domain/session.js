@@ -2,13 +2,7 @@ const integer = (value, fallback, min, max) =>
   Number.isInteger(Number(value))
     ? Math.max(min, Math.min(max, Number(value)))
     : fallback;
-function createSession(
-  exercise,
-  target,
-  sets = 1,
-  restInterval = 60,
-  countingMode = "demo",
-) {
+function createSession(exercise, target, sets = 1, restInterval = 60) {
   target = integer(target, 10, 1, 100);
   sets = integer(sets, 1, 1, 20);
   restInterval = integer(restInterval, 60, 0, 600);
@@ -26,11 +20,9 @@ function createSession(
     restRemaining: 0,
     restElapsed: 0,
     elapsed: 0,
-    phase: 0,
     status: "active",
     pausedFrom: null,
-    countingMode,
-    tracking: countingMode !== "camera",
+    tracking: false,
     interruptions: 0,
   };
 }
@@ -39,18 +31,17 @@ function nextSet(s) {
     ...s,
     currentSet: s.currentSet + 1,
     setReps: 0,
-    phase: 0,
     restRemaining: 0,
+    tracking: false,
     status: "active",
   };
 }
-function addRep(s, { manual = false } = {}) {
-  if (s.status !== "active" || (!manual && !s.tracking)) return s;
+function addRep(s) {
+  if (s.status !== "active" || !s.tracking) return s;
   const next = { ...s, reps: s.reps + 1, setReps: s.setReps + 1 };
   if (next.setReps < next.target) return next;
   next.completedSets++;
   next.setResults = [...s.setResults, next.setReps];
-  next.phase = 0;
   if (next.currentSet >= next.sets) return { ...next, status: "completed" };
   if (!next.restInterval) return nextSet(next);
   return { ...next, status: "resting", restRemaining: next.restInterval };
@@ -72,13 +63,6 @@ function tick(s, seconds = 1) {
       if (!next.restRemaining) next = nextSet(next);
     } else if (next.status === "active" && next.tracking) {
       next = { ...next, elapsed: next.elapsed + 1 };
-      if (next.countingMode === "camera" || next.countingMode === "manual")
-        continue;
-      next.phase++;
-      if (next.phase >= 3) {
-        next.phase = 0;
-        next = addRep(next);
-      }
     } else break;
   }
   return next;

@@ -18,6 +18,13 @@ function startOfMonth(date) {
   return new Date(d.getFullYear(), d.getMonth(), 1);
 }
 
+function trainingHistory(history) {
+  return history.filter(
+    (record) =>
+      record && record.simulated !== true && record.countingMode !== "demo",
+  );
+}
+
 function exerciseReps(record) {
   if (!record) return 0;
   if (record.kind === "series")
@@ -104,7 +111,6 @@ function monthGrid(history = [], now = new Date()) {
   };
 }
 
-const KCAL_PER_REP = 0.32;
 const round1 = (n) => Math.round(n * 10) / 10;
 
 function repsInWeek(history, refDate) {
@@ -143,7 +149,6 @@ function weekSummary(history = [], refDate = new Date(), today = new Date()) {
     prevTotal,
     changePct: round1(changePct),
     change: diff > 0 ? "up" : diff < 0 ? "down" : "flat",
-    calories: Math.round(total * KCAL_PER_REP),
   };
 }
 
@@ -166,7 +171,6 @@ function monthSummary(history = [], refDate = new Date(), today = new Date()) {
     total,
     activeDays: grid.cells.filter((c) => c.reps > 0).length,
     avgPerDay: round1(total / Math.max(1, elapsedDays)),
-    calories: Math.round(total * KCAL_PER_REP),
   };
 }
 
@@ -178,5 +182,5 @@ export {
   monthSummary,
   exerciseReps,
   WEEKDAYS,
-  KCAL_PER_REP,
+  trainingHistory,
 };

@@ -29,11 +29,9 @@ export default function SeriesSetup({
   const [dragIndex, setDragIndex] = useState(null);
   const [overIndex, setOverIndex] = useState(null);
   const available = exercises.filter(
-    (e) => !series.some((i) => i.exercise === e.id),
+    (e) => supportsCamera(e.id) && !series.some((i) => i.exercise === e.id),
   );
   const total = seriesTotal(series);
-  const camera =
-    series.length > 0 && series.every((item) => supportsCamera(item.exercise));
   function dropAt(index) {
     if (dragIndex != null && dragIndex !== index)
       setSeries(moveItem(series, dragIndex, index));
@@ -47,7 +45,7 @@ export default function SeriesSetup({
       </button>
       <header>
         <h1>Build your series</h1>
-        <p>Chain several moves back to back for a varied session.</p>
+        <p>Choose exercises with camera counting and set their order.</p>
       </header>
       <div className="setup-grid">
         <div>
@@ -179,7 +177,7 @@ export default function SeriesSetup({
               ))}
               {!available.length && (
                 <p className="muted">
-                  Every exercise is already in your series.
+                  All camera-supported exercises are in your series.
                 </p>
               )}
             </div>
@@ -190,9 +188,7 @@ export default function SeriesSetup({
           ref={startForm}
           onSubmit={(e) => {
             e.preventDefault();
-            onStart(
-              e.nativeEvent.submitter?.value || (camera ? "camera" : "manual"),
-            );
+            if (series.length) onStart();
           }}
         >
           <h2>Series plan</h2>
@@ -219,16 +215,7 @@ export default function SeriesSetup({
               {series.length} moves · {total} reps
             </strong>
           </div>
-          {!camera && series.length > 0 && (
-            <p className="muted small">
-              Camera counting requires a series of camera-supported exercises.
-            </p>
-          )}
-          <WorkoutStartButtons
-            camera={camera}
-            voice={voice}
-            disabled={!series.length}
-          />
+          <WorkoutStartButtons voice={voice} disabled={!series.length} />
         </form>
       </div>
     </>

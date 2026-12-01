@@ -2,10 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as series from "../src/domain/series.js";
 
-test("createSeries seeds a valid default combination", () => {
-  const s = series.createSeries();
-  assert.ok(s.length > 0);
-  assert.ok(s.every((i) => i.exercise && i.reps >= 1));
+test("createSeries starts empty", () => {
+  assert.deepEqual(series.createSeries(), []);
+});
+
+test("a series only accepts exercises with camera tracking", () => {
+  assert.deepEqual(series.addItem([], "lunges"), []);
+  assert.deepEqual(
+    series.buildSeriesSessions([{ exercise: "lunges", reps: 8 }]),
+    [],
+  );
 });
 
 test("addItem rejects duplicates and invalid ids", () => {

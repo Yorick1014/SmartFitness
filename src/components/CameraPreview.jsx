@@ -51,9 +51,9 @@ export default function CameraPreview({
   exercise,
   activeSet,
   onPose,
-  onManual,
   overlay,
   enableButton,
+  showControls,
 }) {
   const video = useRef(null);
   const canvas = useRef(null);
@@ -100,6 +100,7 @@ export default function CameraPreview({
     let pending;
     let animation;
     let lastFrame = -1;
+    let loadingModel = false;
     counter.current.reset();
 
     function failed(message) {
@@ -122,7 +123,7 @@ export default function CameraPreview({
           if (stopped) return;
           acceptFrame(pose, age, videoWidth, videoHeight);
         } catch {
-          failed("Pose tracking stopped. Retry or use manual counting.");
+          failed("Pose tracking stopped. Retry to resume counting.");
           return;
         }
       }
@@ -144,11 +145,14 @@ export default function CameraPreview({
           return;
         }
         for (const track of stream.getVideoTracks()) {
-          track.addEventListener("ended", () => failed("Camera disconnected."));
+          track.addEventListener("ended", () =>
+            failed("Camera disconnected. Reconnect it and retry."),
+          );
         }
         preview.srcObject = stream;
         await preview.play();
         if (stopped) return;
+        loadingModel = true;
         setNotice("Loading the pose model…");
         const { createRtmoTracker } = await import("../services/rtmo");
         const loaded = await createRtmoTracker();
@@ -159,11 +163,19 @@ export default function CameraPreview({
         tracker = loaded;
         animation = requestAnimationFrame(sample);
       } catch (error) {
-        failed(
-          error.name === "NotAllowedError"
-            ? "Camera permission was denied. Retry or use manual counting."
-            : "Camera tracking is unavailable. Check Chrome, the camera and the model file.",
-        );
+        if (loadingModel) {
+          failed(
+            "The pose model could not load. Open SmartFitness in Chrome with hardware acceleration and retry.",
+          );
+        } else if (error.name === "NotAllowedError") {
+          failed(
+            "Camera permission was denied. Allow access in your browser settings and retry.",
+          );
+        } else {
+          failed(
+            "The camera could not start. Check that it is connected and close other apps using it before retrying.",
+          );
+        }
       }
     }
 
@@ -184,11 +196,13 @@ export default function CameraPreview({
   const pose = reading?.exercise === exercise.id ? reading : null;
   const message =
     notice ||
-    (pose?.multiple
-      ? "Keep one person in the frame."
-      : pose?.tracking && activeSet === null
-        ? "Body detected."
-        : (pose?.prompt ?? exercise.setup));
+    (!enabled
+      ? "Enable your camera to count reps."
+      : pose?.multiple
+        ? "Keep one person in the frame."
+        : pose?.tracking && activeSet === null
+          ? "Body detected."
+          : (pose?.prompt ?? exercise.setup));
 
   function toggleCamera() {
     if (enabled) {
@@ -213,17 +227,19 @@ export default function CameraPreview({
         />
         <canvas ref={canvas} hidden={!enabled} aria-hidden="true" />
       </div>
-      <div className="camera-controls">
+      <div className="camera-controls" hidden={!showControls}>
         <p role="status">{message}</p>
         {pose?.angle != null && (
           <span>
             {pose.angleLabel} {pose.angle}°
           </span>
         )}
-        <button ref={enabled ? undefined : enableButton} onClick={toggleCamera}>
-          {enabled ? "Stop camera" : "Enable camera"}
+        <button
+          ref={enabled || !showControls ? undefined : enableButton}
+          onClick={toggleCamera}
+        >
+          {enabled ? "Stop camera" : notice ? "Retry camera" : "Enable camera"}
         </button>
-        <button onClick={onManual}>Use manual counting</button>
       </div>
     </>
   );

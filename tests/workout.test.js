@@ -4,7 +4,6 @@ import * as engine from "../src/domain/session.js";
 import {
   createSeriesSession,
   applySession,
-  finishCurrentSet,
   endSession,
 } from "../src/domain/workout.js";
 const items = [
@@ -15,8 +14,12 @@ const ticks = (s, seconds) => {
   for (let i = 0; i < seconds; i++) s = applySession(s, engine.tick);
   return s;
 };
+const track = (s) => engine.setTracking(s, true);
+const countRep = (s) => applySession(track(s), engine.addRep);
+const countTimedRep = (s) => countRep(ticks(track(s), 3));
+
 test("series counts each move and respects rest before switching exercises", () => {
-  let s = ticks(createSeriesSession(items), 6);
+  let s = countTimedRep(countTimedRep(createSeriesSession(items)));
   assert.equal(s.status, "resting");
   assert.equal(s.results.length, 1);
   assert.equal(s.results[0].reps, 2);
@@ -26,7 +29,8 @@ test("series counts each move and respects rest before switching exercises", () 
   assert.equal(s.exercise, "squats");
   assert.equal(s.target, 3);
   assert.equal(s.itemIndex, 1);
-  s = ticks(s, 9);
+  assert.equal(s.tracking, false);
+  for (let i = 0; i < 3; i++) s = countTimedRep(s);
   assert.equal(s.status, "completed");
   assert.equal(s.reps, 5);
   assert.equal(s.results.length, 2);
@@ -34,13 +38,15 @@ test("series counts each move and respects rest before switching exercises", () 
   assert.equal(s.elapsed, 15);
   assert.equal(s.results[1].elapsed, 9);
 });
-test("manual completion finishes only the current move, including with zero rest", () => {
+test("a camera rep can move a zero-rest series directly to the next exercise", () => {
   let s = createSeriesSession(items.map((i) => ({ ...i, rest: 0 })));
-  s = finishCurrentSet(s);
+  s = countRep(countRep(s));
   assert.equal(s.exercise, "squats");
   assert.equal(s.reps, 2);
   assert.equal(s.setReps, 0);
-  s = finishCurrentSet(s);
+  assert.equal(s.tracking, false);
+  assert.equal(applySession(s, engine.addRep), s);
+  for (let i = 0; i < 3; i++) s = countRep(s);
   assert.equal(s.status, "completed");
   assert.equal(s.reps, 5);
   assert.deepEqual(
@@ -49,7 +55,7 @@ test("manual completion finishes only the current move, including with zero rest
   );
 });
 test("adjusting paused series rest to zero switches exercise without resuming", () => {
-  let s = engine.pause(finishCurrentSet(createSeriesSession(items)));
+  let s = engine.pause(countRep(countRep(createSeriesSession(items))));
   s = applySession(s, (current) => engine.adjustRest(current, -15));
   assert.equal(s.exercise, "squats");
   assert.equal(s.status, "paused");
@@ -57,10 +63,10 @@ test("adjusting paused series rest to zero switches exercise without resuming", 
   assert.equal(s.target, 3);
 });
 test("ending in rest does not duplicate results; ending a partial move retains the planned total", () => {
-  const resting = finishCurrentSet(createSeriesSession(items));
+  const resting = countRep(countRep(createSeriesSession(items)));
   assert.equal(endSession(resting).results.length, 1);
   let s = applySession(resting, engine.skipRest);
-  s = ticks(s, 3);
+  s = countTimedRep(s);
   s = endSession(s);
   assert.equal(s.results.length, 2);
   assert.equal(s.results[1].reps, 1);

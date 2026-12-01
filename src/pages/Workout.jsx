@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import NumberStepper from "../components/NumberStepper";
 import { Plus, Minus, X } from "lucide-react";
 import { exercises } from "../domain/library";
 import Progress from "../components/Progress";
-import Dialog from "../components/Dialog";
-import Preview from "../components/Preview";
 import CameraPreview from "../components/CameraPreview";
 import VoiceControls from "../components/VoiceControls";
 export default function Workout({
@@ -16,6 +14,7 @@ export default function Workout({
   overlay = true,
   voice,
   cameraEnable,
+  onEnd,
 }) {
   const { session: s, countdown } = workout;
   const isSeries = s.kind === "series";
@@ -25,26 +24,22 @@ export default function Workout({
   const nextMove = isSeries
     ? exercises.find((item) => item.id === s.items[s.itemIndex + 1]?.exercise)
     : null;
-  const [log, setLog] = useState(false),
-    [confirm, setConfirm] = useState(false);
-  const [resumeOnCancel, setResumeOnCancel] = useState(false);
-  function requestEnd() {
-    const running = ["active", "resting"].includes(s.status);
-    setResumeOnCancel(running);
-    if (running) workout.pause();
-    setConfirm(true);
+  const [log, setLog] = useState(false);
+  const setLogToggle = useRef(null);
+  const setLogHeading = useRef(null);
+  function closeLog() {
+    setLog(false);
+    setLogToggle.current?.focus();
   }
-  function cancelEnd() {
-    setConfirm(false);
-    if (resumeOnCancel) workout.pause();
-  }
+  useEffect(() => {
+    if (log) setLogHeading.current?.focus();
+  }, [log]);
   useEffect(() => {
     const keydown = (e) => {
       if (
         e.code !== "Space" ||
         e.repeat ||
         countdown ||
-        confirm ||
         document.querySelector('[role="dialog"][data-state="open"]')
       )
         return;
@@ -59,12 +54,13 @@ export default function Workout({
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [countdown, confirm, workout.pause]);
+  }, [countdown, workout.pause]);
   const resting = s.status === "resting",
     paused = s.status === "paused",
     onBreak = resting || (paused && s.pausedFrom === "resting");
-  const camera = s.countingMode === "camera";
-  const manual = s.countingMode === "manual";
+  const gettingReady = Boolean(
+    countdown && s.tracking && s.status === "active",
+  );
   return (
     <section className={`workout-stage ${log ? "show-log" : ""}`}>
       <div className="workout-canvas">
@@ -75,32 +71,30 @@ export default function Workout({
               Move {s.itemIndex + 1} of {s.items.length}
             </span>
           )}
-          <span className="preview-chip">
-            {camera
-              ? "Camera counting"
-              : manual
-                ? "Manual counting"
-                : "Demo camera"}
-          </span>
+          <span className="preview-chip">Camera counting</span>
+          <p className="workout-time">{format(s.elapsed)} active</p>
+          <div className="workout-voice">
+            {voice.availability === "available" ? (
+              <VoiceControls
+                voice={voice}
+                hint="Listening for Pause, Resume, Skip rest, or Finish workout."
+              />
+            ) : (
+              <details className="workout-voice-options">
+                <summary>Voice commands</summary>
+                <VoiceControls voice={voice} />
+              </details>
+            )}
+          </div>
         </div>
-        {camera ? (
-          <CameraPreview
-            exercise={current}
-            activeSet={
-              !countdown && s.status === "active" ? s.currentSet : null
-            }
-            onPose={workout.onPose}
-            onManual={workout.useManualCounting}
-            overlay={overlay}
-            enableButton={cameraEnable}
-          />
-        ) : (
-          <Preview
-            exercise={current}
-            moving={!countdown && !manual && s.status === "active"}
-            overlay={overlay}
-          />
-        )}
+        <CameraPreview
+          exercise={current}
+          activeSet={!countdown && s.status === "active" ? s.currentSet : null}
+          onPose={workout.onPose}
+          overlay={overlay}
+          enableButton={cameraEnable}
+          showControls={!resting && !paused}
+        />
         <aside className="workout-counter">
           <span>REPS REMAINING</span>
           <strong>{s.target - s.setReps}</strong>
@@ -115,62 +109,36 @@ export default function Workout({
           <small>
             {s.reps} / {s.totalTarget} total reps
           </small>
-          {(camera || manual) && (
-            <div
-              className="rep-correction"
-              role="group"
-              aria-label="Correct current set repetitions"
-            >
-              <button
-                type="button"
-                disabled={!!countdown || s.status !== "active" || !s.setReps}
-                onClick={() => workout.adjustRep(-1)}
-                aria-label="Remove rep"
-              >
-                <Minus size={16} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                disabled={!!countdown || s.status !== "active"}
-                onClick={() => workout.adjustRep(1)}
-                aria-label="Add rep"
-              >
-                <Plus size={16} aria-hidden="true" />
-              </button>
-            </div>
-          )}
         </aside>
         <p className="sr-only" role="status" aria-atomic="true">
-          {countdown
-            ? `Get ready: ${countdown}`
-            : paused
-              ? "Workout paused"
+          {paused
+            ? "Workout paused"
+            : gettingReady
+              ? `Get ready: ${countdown}`
               : resting
                 ? `Set ${s.currentSet} complete. Resting.`
-                : `Set ${s.currentSet} of ${s.sets}. ${s.target - s.setReps} repetitions remaining.`}
+                : !s.tracking
+                  ? "Waiting for camera tracking."
+                  : `Set ${s.currentSet} of ${s.sets}. ${s.target - s.setReps} repetitions remaining.`}
         </p>
-        {(countdown || resting || paused) && (
+        {(gettingReady || resting || paused) && (
           <div className="overlay">
-            {countdown ? (
+            {gettingReady ? (
               <>
                 <span>GET READY</span>
                 <strong className="big">{countdown}</strong>
               </>
             ) : paused && !onBreak ? (
               <>
-                <h2>
-                  {s.pausedFrom === "resting"
-                    ? "Rest paused"
-                    : "Workout paused"}
-                </h2>
-                <p>Your progress is saved in this session.</p>
+                <h2>Workout paused</h2>
+                <p>Resume when you’re ready.</p>
               </>
             ) : (
               <>
                 <span>
                   {isSeries ? "MOVE" : "SET"} {s.currentSet} COMPLETE
                 </span>
-                <h2>{paused ? "Rest paused" : "Take a breather."}</h2>
+                <h2>{paused ? "Rest paused" : "Rest"}</h2>
                 <strong className="big" role="timer">
                   {format(s.restRemaining)}
                 </strong>
@@ -215,45 +183,41 @@ export default function Workout({
           </div>
         )}
         <div className="workout-dock">
-          <button disabled={!!countdown} onClick={workout.pause}>
+          <button
+            disabled={Boolean(countdown && !paused)}
+            onClick={workout.pause}
+          >
             {paused ? "Resume" : "Pause"}
           </button>
-          {!camera && !manual && (
-            <button
-              disabled={!!countdown || s.status !== "active"}
-              className="primary"
-              onClick={workout.finishSet}
-            >
-              {isSeries ? "Finish move ✓" : "Finish set ✓"}
-            </button>
-          )}
           {!isSeries && (
-            <button onClick={() => setLog(!log)} aria-expanded={log}>
+            <button
+              ref={setLogToggle}
+              onClick={() => (log ? closeLog() : setLog(true))}
+              aria-expanded={log}
+              aria-controls={log ? "set-log" : undefined}
+            >
               Sets
             </button>
           )}
-          <button className="end-action" onClick={requestEnd}>
+          <button className="end-action" onClick={onEnd}>
             End
           </button>
         </div>
-        <div className="workout-time">
-          {format(s.elapsed)} <small>ACTIVE TIME</small>
-        </div>
-        <div className="workout-voice">
-          <VoiceControls
-            voice={voice}
-            hint="Listening for Pause, Resume, Skip rest, or Finish workout."
-          />
-        </div>
       </div>
       {log && !isSeries && (
-        <aside className="set-drawer" aria-label="Set log">
+        <aside
+          className="set-drawer"
+          id="set-log"
+          aria-labelledby="set-log-heading"
+        >
           <div className="set-log-header">
             <div>
               <p className="eyebrow">THIS WORKOUT</p>
-              <h2>Set log</h2>
+              <h2 id="set-log-heading" ref={setLogHeading} tabIndex={-1}>
+                Set log
+              </h2>
             </div>
-            <button onClick={() => setLog(false)} aria-label="Close set log">
+            <button onClick={closeLog} aria-label="Close set log">
               <X size={20} strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
@@ -319,24 +283,11 @@ export default function Workout({
             })}
           </div>
           <div className="set-log-footer">
-            <button className="primary wide" onClick={() => setLog(false)}>
+            <button className="primary wide" onClick={closeLog}>
               Back to workout
             </button>
           </div>
         </aside>
-      )}
-      {confirm && (
-        <Dialog title="End workout?" onCancel={cancelEnd}>
-          <p>
-            {s.reps} reps · {s.completedSets} completed sets
-          </p>
-          <div className="actions">
-            <button onClick={cancelEnd}>Continue</button>
-            <button className="primary" onClick={workout.end}>
-              End & review
-            </button>
-          </div>
-        </Dialog>
       )}
     </section>
   );

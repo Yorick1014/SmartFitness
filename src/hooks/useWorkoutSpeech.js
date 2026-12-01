@@ -20,8 +20,7 @@ export function useWorkoutSpeech(session, countdown, settings, exerciseName) {
     if (session.status === "paused") return speak("Workout paused.");
     if (session.status === "resting")
       return speak(`Rest. ${session.restRemaining} seconds.`);
-    if (session.countingMode === "camera" && !session.tracking && !session.reps)
-      return;
+    if (!session.tracking && !session.reps) return;
     speak(
       session.setReps
         ? `${session.setReps}. ${session.target - session.setReps} remaining.`
@@ -40,7 +39,6 @@ export function useWorkoutSpeech(session, countdown, settings, exerciseName) {
   ]);
 
   const needsFraming =
-    session?.countingMode === "camera" &&
     session?.status === "active" &&
     session.poseObserved &&
     !session.tracking &&
