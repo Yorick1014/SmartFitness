@@ -80,28 +80,44 @@ test("empty history produces zeroed structures", () => {
 });
 
 test("sample statistics use the manually labeled counts from real clips", () => {
-  assert.equal(typeof stats.sampleStatisticsHistory, "function");
+  assert.equal(typeof stats.sampleStatistics, "function");
   const recorded = development.clips
     .filter(({ expectedCount }) => expectedCount > 0)
     .map(({ exercise, expectedCount }) => `${exercise}/${expectedCount}`)
     .sort();
-  const sample = stats.sampleStatisticsHistory(now);
+  const { history: sample } = stats.sampleStatistics(now);
   assert.deepEqual(
     sample.map(({ exercise, reps }) => `${exercise}/${reps}`).sort(),
     recorded,
   );
 });
 
-test("sample statistics populate the current week and month at a calendar boundary", () => {
-  const monday = new Date(2025, 8, 1);
-  assert.equal(typeof stats.sampleStatisticsHistory, "function");
-  const sample = stats.sampleStatisticsHistory(monday);
-  assert.ok(sample.every(({ date }) => new Date(date) <= monday));
-  const week = stats.weekSummary(sample, monday, monday);
-  assert.ok(week.total > 0);
-  assert.ok(week.prevTotal > 0);
-  assert.ok(stats.weekMix(sample, monday).length > 1);
-  assert.equal(stats.monthSummary(sample, monday, monday).total, week.total);
+test("sample statistics open on several active days even on the first of the month", () => {
+  assert.equal(typeof stats.sampleStatistics, "function");
+  for (let month = 1; month <= 12; month++) {
+    const firstOfMonth = new Date(2024, month, 1);
+    const sample = stats.sampleStatistics(firstOfMonth);
+    assert.ok(
+      sample.history.every(({ date }) => new Date(date) < firstOfMonth),
+    );
+    assert.equal(sample.monthDate.getMonth(), month - 1);
+    const week = stats.weekSummary(
+      sample.history,
+      sample.weekDate,
+      firstOfMonth,
+    );
+    assert.ok(week.activeDays >= 3);
+    assert.equal(week.days[0].date.getMonth(), sample.monthDate.getMonth());
+    assert.equal(week.days[6].date.getMonth(), sample.monthDate.getMonth());
+    assert.ok(week.prevTotal > 0);
+    const monthly = stats.monthSummary(
+      sample.history,
+      sample.monthDate,
+      firstOfMonth,
+    );
+    assert.equal(monthly.activeDays, 10);
+    assert.equal(monthly.total, 41);
+  }
 });
 
 test("exerciseReps handles single and series records", () => {

@@ -5,7 +5,7 @@ import {
   weekMix,
   weekSummary,
   monthSummary,
-  sampleStatisticsHistory,
+  sampleStatistics,
 } from "../domain/stats";
 
 const isoDay = (date) => {
@@ -269,11 +269,12 @@ function SummaryStat({ label, value, unit, tone, hint }) {
   );
 }
 
-function WeekView({ history }) {
+function WeekView({ history, sampleDate }) {
   const today = new Date();
-  const [ref, setRef] = useState(today);
-  const currentWeekStart = (() => {
-    const d = new Date(today);
+  const initialWeek = sampleDate ?? today;
+  const [ref, setRef] = useState(initialWeek);
+  const initialWeekStart = (() => {
+    const d = new Date(initialWeek);
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
     return d;
@@ -284,7 +285,7 @@ function WeekView({ history }) {
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
     return d;
   })();
-  const onCurrentWeek = currentWeekStart.getTime() === refWeekStart.getTime();
+  const onInitialWeek = initialWeekStart.getTime() === refWeekStart.getTime();
   const summary = weekSummary(history, ref, today);
   const mix = weekMix(history, ref);
   const start = refWeekStart;
@@ -307,9 +308,9 @@ function WeekView({ history }) {
                 }}
               />
             </label>
-            {!onCurrentWeek && (
-              <button type="button" onClick={() => setRef(today)}>
-                Back to current week
+            {!onInitialWeek && (
+              <button type="button" onClick={() => setRef(initialWeek)}>
+                {sampleDate ? "Back to sample week" : "Back to current week"}
               </button>
             )}
           </div>
@@ -365,9 +366,9 @@ function WeekView({ history }) {
   );
 }
 
-function MonthView({ history }) {
+function MonthView({ history, sampleDate }) {
   const today = new Date();
-  const [ref, setRef] = useState(today);
+  const [ref, setRef] = useState(sampleDate ?? today);
   const summary = monthSummary(history, ref, today);
   const grid = summary.grid;
   const shift = (delta) =>
@@ -428,7 +429,8 @@ export default function Stats({ history = [], onBrowse }) {
   const [viewSample, setViewSample] = useState(false);
   const hasHistory = history.length > 0;
   const showSample = !hasHistory || viewSample;
-  const chartHistory = showSample ? sampleStatisticsHistory() : history;
+  const sample = showSample ? sampleStatistics() : null;
+  const chartHistory = sample?.history ?? history;
   return (
     <>
       <header>
@@ -459,10 +461,18 @@ export default function Stats({ history = [], onBrowse }) {
           <Tabs.Trigger value="month">Month</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="week">
-          <WeekView history={chartHistory} />
+          <WeekView
+            key={showSample}
+            history={chartHistory}
+            sampleDate={sample?.weekDate}
+          />
         </Tabs.Content>
         <Tabs.Content value="month">
-          <MonthView history={chartHistory} />
+          <MonthView
+            key={showSample}
+            history={chartHistory}
+            sampleDate={sample?.monthDate}
+          />
         </Tabs.Content>
       </Tabs.Root>
     </>
