@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as stats from "../src/domain/stats.js";
+import development from "../docs/rep-benchmark/development.json" with { type: "json" };
 
 const now = new Date("2024-05-15T12:00:00"); // Wednesday
 
@@ -76,6 +77,31 @@ test("empty history produces zeroed structures", () => {
   const grid = stats.monthGrid([], now);
   assert.ok(grid.cells.every((c) => c.level === 0));
   assert.equal(grid.max, 0);
+});
+
+test("sample statistics use the manually labeled counts from real clips", () => {
+  assert.equal(typeof stats.sampleStatisticsHistory, "function");
+  const recorded = development.clips
+    .filter(({ expectedCount }) => expectedCount > 0)
+    .map(({ exercise, expectedCount }) => `${exercise}/${expectedCount}`)
+    .sort();
+  const sample = stats.sampleStatisticsHistory(now);
+  assert.deepEqual(
+    sample.map(({ exercise, reps }) => `${exercise}/${reps}`).sort(),
+    recorded,
+  );
+});
+
+test("sample statistics populate the current week and month at a calendar boundary", () => {
+  const monday = new Date(2025, 8, 1);
+  assert.equal(typeof stats.sampleStatisticsHistory, "function");
+  const sample = stats.sampleStatisticsHistory(monday);
+  assert.ok(sample.every(({ date }) => new Date(date) <= monday));
+  const week = stats.weekSummary(sample, monday, monday);
+  assert.ok(week.total > 0);
+  assert.ok(week.prevTotal > 0);
+  assert.ok(stats.weekMix(sample, monday).length > 1);
+  assert.equal(stats.monthSummary(sample, monday, monday).total, week.total);
 });
 
 test("exerciseReps handles single and series records", () => {

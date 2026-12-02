@@ -29,15 +29,11 @@ const countingLabels = {
   mixed: "Camera + manual",
 };
 
-function NoHistory({ statistics, onBrowse }) {
+function NoHistory({ onBrowse }) {
   return (
     <section className="card empty first-session">
-      <h2>{statistics ? "No training data yet" : "No saved workouts yet"}</h2>
-      <p>
-        {statistics
-          ? "Save a workout to see your weekly and monthly activity."
-          : "Your workouts appear here after you review and save them."}
-      </p>
+      <h2>No saved workouts yet</h2>
+      <p>Your workouts appear here after you review and save them.</p>
       <button className="primary" onClick={onBrowse}>
         Browse exercises
       </button>
@@ -630,17 +626,9 @@ export default function App() {
             )}
           </>
         )}
-        {page === "stats" &&
-          (history.length ? (
-            <Stats history={history} />
-          ) : (
-            <>
-              <header>
-                <h1>Statistics</h1>
-              </header>
-              <NoHistory statistics onBrowse={() => setPage("library")} />
-            </>
-          ))}
+        {page === "stats" && (
+          <Stats history={history} onBrowse={() => setPage("library")} />
+        )}
         {page === "settings" && (
           <Settings
             settings={data.settings}

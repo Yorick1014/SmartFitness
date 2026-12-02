@@ -1,6 +1,35 @@
 const DAY = 86400000;
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+// Positive clips from docs/rep-benchmark/development.json, with illustrative dates.
+const sampleClips = [
+  // Exercise, labeled reps, days before today.
+  ["squats", 4, 0],
+  ["curls", 3, 0],
+  ["pushups", 3, 0],
+  ["shoulderpress", 3, 1],
+  ["situps", 2, 1],
+  ["pushups", 4, 2],
+  ["curls", 2, 4],
+  ["squats", 3, 4],
+  ["squats", 3, 7],
+  ["shoulderpress", 3, 8],
+  ["situps", 1, 8],
+  ["pushups", 3, 11],
+  ["curls", 2, 11],
+  ["shoulderpress", 2, 15],
+  ["situps", 2, 19],
+  ["curls", 1, 24],
+];
+
+function sampleStatisticsHistory(today = new Date()) {
+  return sampleClips.map(([exercise, reps, daysAgo]) => {
+    const date = new Date(today);
+    date.setDate(date.getDate() - daysAgo);
+    return { exercise, reps, date: date.toISOString() };
+  });
+}
+
 const startOfDay = (date) => {
   const d = new Date(date);
   d.setHours(0, 0, 0, 0);
@@ -183,4 +212,5 @@ export {
   exerciseReps,
   WEEKDAYS,
   trainingHistory,
+  sampleStatisticsHistory,
 };

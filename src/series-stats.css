@@ -172,6 +172,10 @@
   gap: 2px;
   min-width: 0;
 }
+.stats-data-action {
+  margin-top: 12px;
+  min-height: 44px;
+}
 .stats-grid {
   display: grid;
   grid-template-columns: 1.35fr 1fr;

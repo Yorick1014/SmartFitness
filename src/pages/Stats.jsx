@@ -1,7 +1,12 @@
 import React, { useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { exercises } from "../domain/library";
-import { weekMix, weekSummary, monthSummary } from "../domain/stats";
+import {
+  weekMix,
+  weekSummary,
+  monthSummary,
+  sampleStatisticsHistory,
+} from "../domain/stats";
 
 const isoDay = (date) => {
   const d = new Date(date);
@@ -418,13 +423,35 @@ function MonthView({ history }) {
   );
 }
 
-export default function Stats({ history = [] }) {
+export default function Stats({ history = [], onBrowse }) {
   const [tab, setTab] = useState("week");
+  const [viewSample, setViewSample] = useState(false);
+  const hasHistory = history.length > 0;
+  const showSample = !hasHistory || viewSample;
+  const chartHistory = showSample ? sampleStatisticsHistory() : history;
   return (
     <>
       <header>
         <h1>Statistics</h1>
-        <p>Your weekly and monthly training at a glance.</p>
+        {showSample ? (
+          <p>
+            Sample data from recorded exercise clips. Dates are illustrative.
+            {!hasHistory && " Save a workout to see your own statistics."}
+          </p>
+        ) : (
+          <p>Your weekly and monthly training at a glance.</p>
+        )}
+        <button
+          type="button"
+          className="stats-data-action"
+          onClick={hasHistory ? () => setViewSample(!viewSample) : onBrowse}
+        >
+          {hasHistory
+            ? showSample
+              ? "View my statistics"
+              : "View sample data"
+            : "Browse exercises"}
+        </button>
       </header>
       <Tabs.Root value={tab} onValueChange={setTab}>
         <Tabs.List className="tabs" aria-label="Statistics period">
@@ -432,10 +459,10 @@ export default function Stats({ history = [] }) {
           <Tabs.Trigger value="month">Month</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="week">
-          <WeekView history={history} />
+          <WeekView history={chartHistory} />
         </Tabs.Content>
         <Tabs.Content value="month">
-          <MonthView history={history} />
+          <MonthView history={chartHistory} />
         </Tabs.Content>
       </Tabs.Root>
     </>
