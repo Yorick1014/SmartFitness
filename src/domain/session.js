@@ -69,9 +69,16 @@ function completeSet(s) {
   return { ...next, status: "resting", restRemaining: next.restInterval };
 }
 
+export function setActiveReps(s, reps) {
+  if (s.setReps === reps) return s;
+  const next = { ...s, reps: s.reps + reps - s.setReps, setReps: reps };
+  if (reps < s.target) return next;
+  const finished = completeSet(next);
+  return s.status === "paused" ? pause(finished) : finished;
+}
+
 function countRep(s) {
-  const next = { ...s, reps: s.reps + 1, setReps: s.setReps + 1 };
-  return next.setReps < next.target ? next : completeSet(next);
+  return setActiveReps(s, s.setReps + 1);
 }
 
 function addRep(s) {
@@ -83,7 +90,9 @@ export function addManualRep(s) {
 }
 
 export function finishSet(s) {
-  return s.status === "active" && isManual(s) ? completeSet(s) : s;
+  return s.status === "active" && isManual(s) && s.setReps > 0
+    ? completeSet(s)
+    : s;
 }
 
 const countActiveTime = (s) => s.tracking || isManual(s);

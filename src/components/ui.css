@@ -211,3 +211,53 @@ h1[tabindex="-1"]:focus {
     transition: none;
   }
 }
+.rep-editor-step {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.rep-adjustment {
+  display: grid;
+  grid-template-columns: 44px minmax(76px, auto) 44px;
+  align-items: center;
+  justify-content: start;
+  gap: 6px;
+}
+.rep-adjustment button {
+  display: grid;
+  min-height: 44px;
+  padding: 0;
+  place-items: center;
+}
+.rep-adjustment output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.review-reps {
+  margin-top: 16px;
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+}
+.review-reps summary {
+  min-height: 32px;
+  padding-block: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.review-reps ul {
+  display: grid;
+  gap: 8px;
+  margin-block: 8px;
+  padding: 0;
+  list-style: none;
+}
+.review-reps li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}

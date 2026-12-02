@@ -60,7 +60,7 @@ export default function Setup({
               document.getElementById(`plan-${invalid[0]}`)?.focus();
               return;
             }
-            onStart();
+            onStart(e.nativeEvent.submitter?.value === "manual");
           }}
         >
           <h2>Your session</h2>

@@ -11,16 +11,16 @@
 .readiness-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(265px, 1fr);
+  grid-template-areas:
+    "preview audio"
+    "start audio"
+    "checks audio";
   align-items: start;
-  gap: 20px;
-}
-
-.readiness-camera {
-  display: grid;
-  gap: 12px;
+  gap: 12px 20px;
 }
 
 .readiness-preview {
+  grid-area: preview;
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -183,10 +183,16 @@
   border-color: var(--dark-border);
 }
 
-.readiness-camera-action button:hover:not(:disabled) {
+.readiness-camera-action button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.readiness-camera-action button:hover:not([aria-disabled="true"]) {
   background: var(--dark-hover);
 }
-.readiness-camera-action button:focus-visible {
+.readiness-camera-action button:focus-visible,
+.readiness-detection:focus-visible {
   outline-color: var(--dark-focus);
 }
 
@@ -194,6 +200,14 @@
 .readiness-options {
   display: grid;
   gap: 16px;
+}
+
+.readiness-checks {
+  grid-area: checks;
+}
+
+.readiness-options {
+  grid-area: audio;
 }
 
 .readiness-checks p,
@@ -272,13 +286,21 @@
 }
 
 .readiness-start {
+  grid-area: start;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 8px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
 }
 
-.readiness-options .readiness-start .primary:disabled {
+.readiness-start button {
+  padding-inline: 8px;
+}
+
+.readiness-start svg {
+  flex: none;
+}
+
+.readiness-start .primary:disabled {
   background: var(--control-tint);
   border-color: var(--line);
   color: var(--muted);
@@ -521,7 +543,11 @@
 @media (max-width: 740px) {
   .readiness-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    grid-template-areas:
+      "preview"
+      "start"
+      "checks"
+      "audio";
   }
 
   .tracking-footer {
@@ -534,11 +560,73 @@
 }
 
 @media (max-width: 440px) {
+  .readiness-preview {
+    min-height: 265px;
+  }
+
   .recovery-actions .recovery-primary {
     width: 100%;
   }
 
   .recovery-actions button {
     flex: auto;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+  .shell:not(.immersive) main:has(.readiness-grid) {
+    padding-top: 15px;
+  }
+
+  .readiness-heading {
+    margin-block: 10px 12px;
+  }
+
+  .readiness-heading h1 {
+    font-size: 33px;
+  }
+
+  .readiness-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "preview start"
+      "preview audio"
+      "checks audio";
+    column-gap: 12px;
+  }
+
+  .readiness-preview {
+    min-height: 220px;
+  }
+
+  .readiness-camera-action {
+    gap: 6px;
+  }
+
+  .readiness-camera-action p {
+    line-height: 1.45;
+  }
+
+  .manual-counting {
+    top: 50%;
+    width: min(340px, calc(100% - 240px));
+    padding: 12px;
+  }
+
+  .tracking-footer {
+    bottom: 64px;
+  }
+
+  .tracking-recovery {
+    padding: 14px 12px 114px;
+  }
+
+  .tracking-recovery.rechecking {
+    justify-items: center;
+  }
+
+  .recovery-card {
+    width: min(360px, calc(100% - 226px));
+    padding: 10px;
   }
 }

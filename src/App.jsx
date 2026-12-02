@@ -11,10 +11,12 @@ import Stats from "./pages/Stats";
 import Settings from "./pages/Settings";
 import Preview from "./components/Preview";
 import Celebrate from "./components/Celebrate";
+import RepAdjustment from "./components/RepAdjustment";
 import { exercises, toggleFavorite, recordRecent } from "./domain/library";
 import { createSeries, buildSeriesSessions } from "./domain/series";
 import { supportsCamera } from "./domain/pose";
 import { isManual } from "./domain/session";
+import { reachedRepTargets, reviewRepEntries } from "./domain/workout";
 import { trainingHistory } from "./domain/stats";
 import { load, persist } from "./services/storage";
 import { useWorkout } from "./hooks/useWorkout";
@@ -65,7 +67,8 @@ export default function App() {
     s = workout.session,
     active = page === "workout" && Boolean(s) && s.status !== "completed",
     previous = history.find((r) => r.exercise === exercise.id);
-  const finished = s && s.completedSets === s.sets;
+  const reached = s?.status === "completed" ? reachedRepTargets(s) : 0;
+  const finished = s && reached === s.sets;
   const cameraExercise =
     exercises.find(
       ({ id }) =>
@@ -86,6 +89,7 @@ export default function App() {
   useWorkoutSpeech(s, workout.countdown, data.settings, cameraExercise.name);
 
   function openLeaveGuard() {
+    if (workout.isEditingReps()) return;
     const running = ["active", "resting"].includes(s?.status);
     setResumeAfterGuard(running);
     if (running) workout.setPaused(true);
@@ -109,7 +113,7 @@ export default function App() {
       cameraEnable.current?.click();
       return;
     }
-    if (!active) return;
+    if (!active || workout.isEditingReps()) return;
     if (leaveGuard) {
       if (command === "confirm-end") endAndReview();
       if (command === "cancel") closeLeaveGuard();
@@ -150,11 +154,7 @@ export default function App() {
     setReadinessFrom(from);
     setPage("readiness");
   }
-  function start(manual) {
-    if (readinessFrom === "seriesSetup") {
-      startSeries(manual);
-      return;
-    }
+  function startSingle(manual) {
     if (!supportsCamera(exercise.id)) return;
     update({ ...data, recent: recordRecent(data.recent, exercise.id) });
     setLoads(
@@ -177,6 +177,7 @@ export default function App() {
     setPage("workout");
   }
   function save() {
+    if (!s?.reps) return;
     const isSeries = s.kind === "series";
     const record = isSeries
       ? {
@@ -188,13 +189,12 @@ export default function App() {
           results: s.results,
           reps: s.results.reduce((a, r) => a + r.reps, 0),
           totalTarget: s.totalTarget,
-          completedSets: s.results.filter((r) => r.status === "completed")
-            .length,
+          completedSets: reached,
           sets: s.items.length,
           elapsed: s.results.reduce((a, r) => a + r.elapsed, 0),
           restInterval: Number(plan.rest) || 0,
         }
-      : { ...s, loads };
+      : { ...s, loads, completedSets: reached };
     if (
       update({
         ...data,
@@ -332,7 +332,9 @@ export default function App() {
             setSeries={setSeries}
             plan={plan}
             setPlan={setPlan}
-            onStart={() => openReadiness("seriesSetup")}
+            onStart={(manual) =>
+              manual ? startSeries(true) : openReadiness("seriesSetup")
+            }
             onBack={() => setPage("library")}
             startForm={startForm}
             voice={voice}
@@ -382,7 +384,9 @@ export default function App() {
             exercise={exercise}
             plan={plan}
             setPlan={setPlan}
-            onStart={() => openReadiness("setup")}
+            onStart={(manual) =>
+              manual ? startSingle(true) : openReadiness("setup")
+            }
             onBack={() => setPage("library")}
             previous={previous}
             startForm={startForm}
@@ -417,7 +421,9 @@ export default function App() {
                       settings: { ...data.settings, ...partial },
                     })
                   }
-                  onStart={start}
+                  onStart={
+                    readinessFrom === "seriesSetup" ? startSeries : startSingle
+                  }
                   onBack={() => setPage(readinessFrom)}
                   startForm={startForm}
                   cameraEnable={cameraEnable}
@@ -463,13 +469,9 @@ export default function App() {
                     </div>
                     <div>
                       <strong>
-                        {
-                          s.results.filter((r) => r.status === "completed")
-                            .length
-                        }{" "}
-                        / {s.items.length}
+                        {reached} / {s.items.length}
                       </strong>
-                      <span>Moves done</span>
+                      <span>Move targets met</span>
                     </div>
                     <div>
                       <strong>
@@ -504,9 +506,9 @@ export default function App() {
                     </div>
                     <div>
                       <strong>
-                        {s.completedSets} / {s.sets}
+                        {reached} / {s.sets}
                       </strong>
-                      <span>Sets</span>
+                      <span>Set targets met</span>
                     </div>
                     <div>
                       <strong>{format(s.elapsed)}</strong>
@@ -518,6 +520,35 @@ export default function App() {
                   </p>
                 </>
               )}
+              <details className="review-reps">
+                <summary>Edit reps</summary>
+                <ul>
+                  {reviewRepEntries(s).map(
+                    ({ exercise, target, reps }, index) => {
+                      const label =
+                        s.kind === "series"
+                          ? (exercises.find((item) => item.id === exercise)
+                              ?.name ?? exercise)
+                          : `Set ${index + 1}`;
+                      return (
+                        <li key={index}>
+                          <span>{label}</span>
+                          <RepAdjustment
+                            label={label}
+                            reps={reps}
+                            target={target}
+                            maximum={100}
+                            onAdjust={(change) =>
+                              workout.adjustRep(index, change)
+                            }
+                          />
+                        </li>
+                      );
+                    },
+                  )}
+                </ul>
+              </details>
+              {!s.reps && <p role="status">Add a rep to save this session.</p>}
               <div className="actions">
                 <button
                   onClick={() => {
@@ -528,7 +559,7 @@ export default function App() {
                 >
                   Discard
                 </button>
-                <button className="primary" onClick={save}>
+                <button className="primary" onClick={save} disabled={!s.reps}>
                   Save session
                 </button>
               </div>
@@ -547,7 +578,7 @@ export default function App() {
                     <tr>
                       <th scope="col">Workout</th>
                       <th scope="col">Date</th>
-                      <th scope="col">Sets / moves</th>
+                      <th scope="col">Targets met</th>
                       <th scope="col">Reps</th>
                       <th scope="col">Active time</th>
                     </tr>
@@ -582,7 +613,7 @@ export default function App() {
                           </td>
                           <td>{new Date(r.date).toLocaleDateString()}</td>
                           <td>
-                            {r.completedSets ?? 1} / {r.sets || 1}
+                            {reachedRepTargets(r)} / {r.sets || 1}
                           </td>
                           <td>
                             {r.reps} / {r.totalTarget || r.target}

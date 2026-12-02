@@ -72,6 +72,74 @@ export function endSession(session) {
   return { ...session, results, status: "completed" };
 }
 
+export function reviewRepEntries(session) {
+  if (session.kind === "series")
+    return session.results.map(({ exercise, totalTarget, reps }) => ({
+      exercise,
+      target: totalTarget,
+      reps,
+    }));
+
+  const { currentSet, exercise, setReps, setResults, status, target } = session;
+  const counts =
+    status === "completed" && setResults.length < currentSet
+      ? [...setResults, setReps]
+      : setResults;
+  return counts.map((reps) => ({ exercise, target, reps }));
+}
+
+export function reachedRepTargets(session) {
+  if (
+    !Array.isArray(
+      session.kind === "series" ? session.results : session.setResults,
+    )
+  )
+    return session.completedSets ?? 1;
+  return reviewRepEntries(session).filter(({ reps, target }) => reps >= target)
+    .length;
+}
+
+export function setRepCount(session, index, reps) {
+  if (
+    !session ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    !Number.isInteger(reps) ||
+    reps < 0 ||
+    reps > 100
+  )
+    return session;
+
+  const { status, pausedFrom, currentSet, setResults, setReps, target } =
+    session;
+  const current = index === currentSet - 1;
+  const active =
+    status === "active" || (status === "paused" && pausedFrom === "active");
+  if (current && active)
+    return applySession(session, (s) =>
+      engine.setActiveReps(s, Math.min(reps, target)),
+    );
+
+  const recorded = index < setResults.length;
+  if (!recorded && !(current && status === "completed")) return session;
+  const previous = recorded ? setResults[index] : setReps;
+  if (previous === reps) return session;
+
+  const updated = {
+    ...session,
+    reps: session.reps + reps - previous,
+    setReps: current ? reps : setReps,
+    setResults: recorded ? setResults.with(index, reps) : setResults,
+  };
+  if (session.kind === "series") {
+    updated.results = session.results.with(index, {
+      ...session.results[index],
+      reps,
+    });
+  }
+  return updated;
+}
+
 const interruptionDelay = 1500;
 const recoveryDelay = 500;
 const recoveryNoticeDuration = 4000;

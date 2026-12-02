@@ -54,10 +54,33 @@ test("squat counting requires stable standing, bottom and return phases", () => 
 
 test("lost pose and a reset discard partial movement", () => {
   const counter = createPoseCounter("squats");
-  repeat(counter, [170, 170, 90, 90]);
-  assert.equal(counter.update(sidePose(90, 0.1)).tracking, false);
-  assert.deepEqual(repeat(counter, [170, 170]), [false, false]);
+  [170, 170, 90, 90].forEach((angle, i) =>
+    counter.update(sidePose(angle), i * 100),
+  );
+  assert.equal(counter.update(sidePose(90, 0.1), 600).tracking, false);
+  assert.deepEqual(
+    [700, 800].map((now) => counter.update(sidePose(170), now).rep),
+    [false, false],
+  );
   repeat(counter, [90, 90]);
   counter.reset();
   assert.deepEqual(repeat(counter, [170, 170]), [false, false]);
+});
+
+test("a single missing sample preserves a committed phase without adding a rep", () => {
+  const counter = createPoseCounter("squats");
+  [170, 170, 90, 90].forEach((angle, i) =>
+    counter.update(sidePose(angle), i * 100),
+  );
+  const missing = counter.update(null, 400);
+  assert.equal(missing.tracking, true);
+  assert.equal(missing.rep, false);
+  assert.equal(counter.update(sidePose(170), 500).rep, false);
+  assert.equal(counter.update(sidePose(170), 600).rep, true);
+});
+
+test("a side view squat counts a full cycle with a projected standing angle below 155 degrees", () => {
+  const counter = createPoseCounter("squats");
+  const reps = repeat(counter, [146, 145, 90, 92, 144, 145]);
+  assert.deepEqual(reps, [false, false, false, false, false, true]);
 });

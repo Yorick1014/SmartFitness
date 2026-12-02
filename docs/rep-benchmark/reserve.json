@@ -1,0 +1,603 @@
+{
+  "schemaVersion": 1,
+  "split": "holdout",
+  "eventToleranceMs": 650,
+  "clips": [
+    {
+      "id": "reserve-curls-01",
+      "exercise": "curls",
+      "mediaPath": "output/rep-benchmark/clips/reserve-curls-01.mp4",
+      "mediaSha256": "3114ed5e6862e405337e0470fe7c1837dbc67135be48bdf6a43085c5ade426de",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/952adc27-627d-44b7-915f-f6e539cd69de",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_017_bicep_curl_good_diagonal.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/952adc27-627d-44b7-915f-f6e539cd69de/file_downloaded",
+        "originalSha256": "64e8c4caf41c78b7b512ed77ea42616d58c7c1c9966a8e48a7d5cdb747424c52",
+        "rangeMs": [
+          780,
+          5610
+        ]
+      },
+      "subjectId": "mendeley-subject-017",
+      "view": "three-quarter",
+      "variant": "standing alternating dumbbell curl",
+      "expectedCount": 3,
+      "completionTimesMs": [
+        1370,
+        2820,
+        4170
+      ],
+      "notes": "Alternating standing curls with different arms clearly visible at the top. The previous repetition begins before the excerpt.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-curls-02",
+      "exercise": "curls",
+      "mediaPath": "output/rep-benchmark/clips/reserve-curls-02.mp4",
+      "mediaSha256": "d31bd5d0eb5e5d805a82986c70006f1b6ae2d158cb344c0e62a5c81e573ee0c0",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/e70b731b-8515-493b-9951-52ff34b691e6",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_007_bicep_curl_good_diagonal.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/e70b731b-8515-493b-9951-52ff34b691e6/file_downloaded",
+        "originalSha256": "76ab7532f0a35e7e1d7ee2291aa362894d782849834e1ae0d87086401127d669",
+        "rangeMs": [
+          0,
+          5820
+        ]
+      },
+      "subjectId": "mendeley-subject-007",
+      "view": "three-quarter",
+      "variant": "standing simultaneous dumbbell curl",
+      "expectedCount": 2,
+      "completionTimesMs": [
+        1970,
+        5110
+      ],
+      "notes": "Simultaneous bilateral curls with a visible pause at the bottom. Both dumbbells return before the rep completes.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-curls-03",
+      "exercise": "curls",
+      "mediaPath": "output/rep-benchmark/clips/reserve-curls-03.mp4",
+      "mediaSha256": "dcf4af5ab7081a388a95dd21b87c17a055f094029c3ce2971d778d85d57bf379",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/85145bbf-a892-4b22-a902-7ccbf971a27a",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_023_bicep_curl_good_diagonal.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/85145bbf-a892-4b22-a902-7ccbf971a27a/file_downloaded",
+        "originalSha256": "0b0a7e72fe6371fb32bb4b09903c7aa41f0baa4596548782d10e82f085f81fcb",
+        "rangeMs": [
+          0,
+          5940
+        ]
+      },
+      "subjectId": "mendeley-subject-023",
+      "view": "three-quarter",
+      "variant": "standing alternating dumbbell curl",
+      "expectedCount": 2,
+      "completionTimesMs": [
+        2470,
+        5340
+      ],
+      "notes": "More tightly framed three-quarter home view of two alternating curls. Shoulders, elbows and wrists are in frame.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-curls-04",
+      "exercise": "curls",
+      "mediaPath": "output/rep-benchmark/clips/reserve-curls-04.mp4",
+      "mediaSha256": "e577d5d1c9d227cd51e71e427e6841816b18a7fd9123a04cc7b86a7ddc106908",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/b18d1a70-34dd-457d-b4b2-08d44e3a87d7",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_002_bicep_curl_good_diagonal.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/b18d1a70-34dd-457d-b4b2-08d44e3a87d7/file_downloaded",
+        "originalSha256": "c144dde460c4cd5eab434a297c354ca14b389c33b4506ebcf397589258d9cad6",
+        "rangeMs": [
+          100,
+          4680
+        ]
+      },
+      "subjectId": "mendeley-subject-002",
+      "view": "three-quarter",
+      "variant": "standing alternating dumbbell curl",
+      "expectedCount": 0,
+      "completionTimesMs": [],
+      "notes": "Weights stay by the sides while the subject adjusts stance and gaze.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-pushups-01",
+      "exercise": "pushups",
+      "mediaPath": "output/rep-benchmark/clips/reserve-pushups-01.mp4",
+      "mediaSha256": "f729bec949715cf79bb5d7c985cca6b06cd6bfd3199a4df4ab07625ca35166d9",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/116a40d3-cdb3-4bc8-957d-67b17fb6108f",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_002_push_up_good_side.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/116a40d3-cdb3-4bc8-957d-67b17fb6108f/file_downloaded",
+        "originalSha256": "f8f93dc6e015927824b359e6ef1f86234993cf4cd7b4b0c2f48a3de169ba81f0",
+        "rangeMs": [
+          300,
+          4640
+        ]
+      },
+      "subjectId": "mendeley-subject-002",
+      "view": "side",
+      "variant": "floor push-up",
+      "expectedCount": 1,
+      "completionTimesMs": [
+        3820
+      ],
+      "notes": "Low side view with extended high-plank preparation and a bottom pause. One slow complete push-up.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-pushups-02",
+      "exercise": "pushups",
+      "mediaPath": "output/rep-benchmark/clips/reserve-pushups-02.mp4",
+      "mediaSha256": "8af18f2409f92dc09a4abb719c58d0178355695212650daa020f728024b9af8d",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/a6826b98-1c5c-451d-872c-d9305aa4adda",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_014_push_up_good_side.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/a6826b98-1c5c-451d-872c-d9305aa4adda/file_downloaded",
+        "originalSha256": "692e6ee0f30eb76b6ce073e7e2355a6b096c4f9e1c85699ba388976891638a77",
+        "rangeMs": [
+          530,
+          4230
+        ]
+      },
+      "subjectId": "mendeley-subject-014",
+      "view": "side",
+      "variant": "floor push-up",
+      "expectedCount": 3,
+      "completionTimesMs": [
+        990,
+        2230,
+        3320
+      ],
+      "notes": "Low side gym view with more frequent cycles. One arm has a dark wrist strap.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-pushups-03",
+      "exercise": "pushups",
+      "mediaPath": "output/rep-benchmark/clips/reserve-pushups-03.mp4",
+      "mediaSha256": "b810a5ae4501c1a3788f9c08f606f15f2ff65f459e1df8de502da7cccc4bec57",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/f6dc5318-f35a-44e1-be64-85b779c616f1",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_023_push_up_good_side.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/f6dc5318-f35a-44e1-be64-85b779c616f1/file_downloaded",
+        "originalSha256": "6ecdc9f0671142b54609c6f0ca80dbf6906dcaef633505805eccda2b6cf2d29d",
+        "rangeMs": [
+          680,
+          5630
+        ]
+      },
+      "subjectId": "mendeley-subject-023",
+      "view": "side",
+      "variant": "floor push-up",
+      "expectedCount": 3,
+      "completionTimesMs": [
+        1440,
+        3020,
+        4550
+      ],
+      "notes": "Low side home view. Hands, legs and feet stay visible across each return.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-pushups-04",
+      "exercise": "pushups",
+      "mediaPath": "output/rep-benchmark/clips/reserve-pushups-04.mp4",
+      "mediaSha256": "a45d3e5dc5eb12928804f2eb948849af1f357d91da3ca8ff4cdb1bba56d5cb1f",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/44417b24-d8d1-495b-bd60-fe360a2d72f0",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_011_push_up_good_side.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/44417b24-d8d1-495b-bd60-fe360a2d72f0/file_downloaded",
+        "originalSha256": "0b47dfdb3278529a385bb70c24fd465d88d59c606f88d9d06d8e128c3f4670b9",
+        "rangeMs": [
+          0,
+          1450
+        ]
+      },
+      "subjectId": "mendeley-subject-011",
+      "view": "side",
+      "variant": "floor push-up",
+      "expectedCount": 0,
+      "completionTimesMs": [],
+      "notes": "Low side view. The excerpt starts in descent, shows a rise to plank, and ends during the next descent.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-shoulderpress-01",
+      "exercise": "shoulderpress",
+      "mediaPath": "output/rep-benchmark/clips/reserve-shoulderpress-01.mp4",
+      "mediaSha256": "564fbc7066f144f7f6779c16b633c5c3d1e8f0ede761ea65b7b9654dffc15142",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/30f28ed5-6e34-4a1f-94e3-89b682ccfec7",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_002_shoulder_good_front.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/30f28ed5-6e34-4a1f-94e3-89b682ccfec7/file_downloaded",
+        "originalSha256": "0b522be25b2b230d7ea7f50841356821edcb1c910ee60cccc59493b5b02acd6e",
+        "rangeMs": [
+          2610,
+          8480
+        ]
+      },
+      "subjectId": "mendeley-subject-002",
+      "view": "front",
+      "variant": "standing simultaneous dumbbell shoulder press",
+      "expectedCount": 2,
+      "completionTimesMs": [
+        2600,
+        5380
+      ],
+      "notes": "A 780 ms added full-frame black occlusion during the shoulder-height hold between presses tests loss and resumption. Both overhead excursions are otherwise fully visible.",
+      "trackingLoss": [
+        {
+          "startMs": 2770,
+          "endMs": 3550
+        }
+      ]
+    },
+    {
+      "id": "reserve-shoulderpress-02",
+      "exercise": "shoulderpress",
+      "mediaPath": "output/rep-benchmark/clips/reserve-shoulderpress-02.mp4",
+      "mediaSha256": "9f18b464cc6f14da2b1805a288efe2c749a76947ea5e94a02446161deecd8e03",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/942ddf80-bba3-40d9-98eb-3eb9f5df88f0",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_017_shoulder_good_front.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/942ddf80-bba3-40d9-98eb-3eb9f5df88f0/file_downloaded",
+        "originalSha256": "6dfee64b0e93812e8f16605b4f36c5e68dfd02008c2cbf47123fa0775bbc388d",
+        "rangeMs": [
+          460,
+          5490
+        ]
+      },
+      "subjectId": "mendeley-subject-017",
+      "view": "front",
+      "variant": "standing simultaneous dumbbell shoulder press",
+      "expectedCount": 3,
+      "completionTimesMs": [
+        1740,
+        3100,
+        4710
+      ],
+      "notes": "Front view of three standing bilateral reps with ample room above both wrists.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-shoulderpress-03",
+      "exercise": "shoulderpress",
+      "mediaPath": "output/rep-benchmark/clips/reserve-shoulderpress-03.mp4",
+      "mediaSha256": "72f676249adc5233fbaaae9c23b503a9ea03ef758f17eda14d2aa94413ee9c99",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/68a8826e-79dc-4216-94b7-f52937e18322",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_020_shoulder_good_diagonal.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/68a8826e-79dc-4216-94b7-f52937e18322/file_downloaded",
+        "originalSha256": "87e8a52878755f62f3f26a526c5e190618b65f2eae25460ea6e97c18fb3f9b3b",
+        "rangeMs": [
+          540,
+          6340
+        ]
+      },
+      "subjectId": "mendeley-subject-020",
+      "view": "three-quarter",
+      "variant": "standing simultaneous dumbbell shoulder press",
+      "expectedCount": 3,
+      "completionTimesMs": [
+        1500,
+        3140,
+        5010
+      ],
+      "notes": "Near-front diagonal view with slower overhead extensions and variable overhead lighting.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-shoulderpress-04",
+      "exercise": "shoulderpress",
+      "mediaPath": "output/rep-benchmark/clips/reserve-shoulderpress-04.mp4",
+      "mediaSha256": "9c18cb06dd2b6d2d176b5cfc0fa5b5c7613eabf1dcce6af515f93226118ab300",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/c63ad899-4ad0-4b7c-a0a3-e4f817512580",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_007_shoulder_bad_front.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/c63ad899-4ad0-4b7c-a0a3-e4f817512580/file_downloaded",
+        "originalSha256": "b0ec9ab10a31445e95d908ec0bb2de6fd525ec5077ada97661decff65343273e",
+        "rangeMs": [
+          0,
+          2960
+        ]
+      },
+      "subjectId": "mendeley-subject-007",
+      "view": "front",
+      "variant": "standing simultaneous dumbbell shoulder press",
+      "expectedCount": 0,
+      "completionTimesMs": [],
+      "notes": "Standing preparation with raised weights but no overhead extension.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-situps-01",
+      "exercise": "situps",
+      "mediaPath": "output/rep-benchmark/clips/reserve-situps-01.mp4",
+      "mediaSha256": "a6ca4ab454156a54b45672bb5d0e5eb8ebe896788e267d6d71ed765d895b9c0a",
+      "source": {
+        "url": "https://www.pexels.com/video/woman-doing-sit-ups-4487996/",
+        "name": "Woman Doing Sit-ups",
+        "license": "Pexels License",
+        "licenseUrl": "https://www.pexels.com/license/",
+        "creator": "olia danilevich",
+        "originalMedia": "pexels-4487996.mp4",
+        "downloadUrl": "https://www.pexels.com/download/video/4487996/",
+        "originalSha256": "fb4a2b2726ea7609709e807ff38c200d415487d507a25b36b26be44c5046b185",
+        "rangeMs": [
+          3490,
+          11430
+        ]
+      },
+      "subjectId": "pexels-4487996-demonstrator",
+      "view": "low oblique side view",
+      "variant": "unassisted bent-knee sit-up",
+      "expectedCount": 2,
+      "completionTimesMs": [
+        3710,
+        7460
+      ],
+      "notes": "A home mat, planted feet and a low oblique side view. Two slow complete reps move between the floor and a seated posture.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-situps-02",
+      "exercise": "situps",
+      "mediaPath": "output/rep-benchmark/clips/reserve-situps-02.mp4",
+      "mediaSha256": "99ff4f9a3488e29422d3a5df94b41eb2560e518c8901dcde97c90a42f9210f2b",
+      "source": {
+        "url": "https://mixkit.co/free-stock-video/girl-doing-sit-ups-lying-on-the-floor-4591/",
+        "name": "Girl doing sit-ups lying on the floor",
+        "license": "Mixkit Stock Video Free License",
+        "licenseUrl": "https://mixkit.co/license/#videoFree",
+        "creator": "Mixkit by Envato",
+        "originalMedia": "4591-720.mp4",
+        "downloadUrl": "https://assets.mixkit.co/videos/4591/4591-720.mp4",
+        "originalSha256": "d8adfc02e31aa642c9939656abe91cb2ee9fa3e31e3aeeba48ef88c7134271b1",
+        "rangeMs": [
+          0,
+          10650
+        ]
+      },
+      "subjectId": "mixkit-4591-demonstrator",
+      "view": "low side view",
+      "variant": "unassisted bent-knee sit-up",
+      "expectedCount": 2,
+      "completionTimesMs": [
+        4390,
+        9890
+      ],
+      "notes": "Unassisted sit-ups on a mat with feet planted and sustained seated pauses, captured from a level side camera.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-situps-03",
+      "exercise": "situps",
+      "mediaPath": "output/rep-benchmark/clips/reserve-situps-03.mp4",
+      "mediaSha256": "c933ef70af62d40a09df808876558ed4356e0becbd75dd8594ce24a62e6e8b99",
+      "source": {
+        "url": "https://www.dvidshub.net/video/767109/fit-fight",
+        "name": "Fit to Fight",
+        "license": "DVIDS public domain",
+        "licenseUrl": "https://www.dvidshub.net/about/copyright",
+        "creator": "A1C Brittni Capozzi",
+        "originalMedia": "DOD_107987844-1024x576-1769k.mp4",
+        "downloadUrl": "https://d34w7g4gy10iej.cloudfront.net/video/2009/DOD_107987844/DOD_107987844-1024x576-1769k.mp4",
+        "originalSha256": "bd4260cacbc7842f307429145d413494c8c91c1c38bb4e437f01124de187fb22",
+        "rangeMs": [
+          105570,
+          111240
+        ],
+        "crop": "crop=680:430:148:124"
+      },
+      "subjectId": "dvids-767109-demonstrator",
+      "view": "low side view",
+      "variant": "floor sit-up with feet held",
+      "expectedCount": 2,
+      "completionTimesMs": [
+        2570,
+        5370
+      ],
+      "notes": "Low side view on turf, with feet braced and a short seated hold in each of two complete repetitions. The crop centers the exercising subject and reduces the surrounding spotters.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-situps-04",
+      "exercise": "situps",
+      "mediaPath": "output/rep-benchmark/clips/reserve-situps-04.mp4",
+      "mediaSha256": "f1c945ed23764a3e1304f85305baa779e4807003d9fdd8d7943de93e657648be",
+      "source": {
+        "url": "https://www.pexels.com/video/woman-working-out-on-a-mat-6525485/",
+        "name": "Woman Working Out On a Mat",
+        "license": "Pexels License",
+        "licenseUrl": "https://www.pexels.com/license/",
+        "creator": "Polina Tankilevitch",
+        "originalMedia": "pexels-6525485.mp4",
+        "downloadUrl": "https://www.pexels.com/download/video/6525485/",
+        "originalSha256": "4fa923ec193f2ada96ba820c6fc82078491a203462537c237751452f11703acd",
+        "rangeMs": [
+          0,
+          5120
+        ]
+      },
+      "subjectId": "pexels-6525485-demonstrator",
+      "view": "low side view",
+      "variant": "shallow bent-knee crunch",
+      "expectedCount": 0,
+      "completionTimesMs": [],
+      "notes": "Shallow bent-knee crunches from a side view. The upper torso lifts but does not approach seated.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-squats-01",
+      "exercise": "squats",
+      "mediaPath": "output/rep-benchmark/clips/reserve-squats-01.mp4",
+      "mediaSha256": "3768e6c70b3325c0c314874f93ed46ef340d2ac6fd83064ef6b76c6248bdf2e9",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/ee0cde8e-a5dd-43ef-b874-05f1028cdb50",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_004_squat_good_side.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/ee0cde8e-a5dd-43ef-b874-05f1028cdb50/file_downloaded",
+        "originalSha256": "a3dc2cd90f9fb28ea5d0ad5bb896ba267627f16bfb9020b0d41de5729a64ccd6",
+        "rangeMs": [
+          1250,
+          6600
+        ]
+      },
+      "subjectId": "mendeley-subject-004",
+      "view": "side",
+      "variant": "bodyweight squat",
+      "expectedCount": 1,
+      "completionTimesMs": [
+        2570
+      ],
+      "notes": "Side view in a busy gym, with one complete cycle and a second descent without return.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-squats-02",
+      "exercise": "squats",
+      "mediaPath": "output/rep-benchmark/clips/reserve-squats-02.mp4",
+      "mediaSha256": "f9744c7bce3b9c028da158055773546320c3f075378c6c120044efddbd75506c",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/d8878e57-1c66-4de9-a013-36cc6d8bae93",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_014_squat_good_side.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/d8878e57-1c66-4de9-a013-36cc6d8bae93/file_downloaded",
+        "originalSha256": "9f56fd0563dd221aca09983be58232e87b539bd58c549151b9ea316223ed9f77",
+        "rangeMs": [
+          450,
+          6250
+        ]
+      },
+      "subjectId": "mendeley-subject-014",
+      "view": "side",
+      "variant": "bodyweight squat",
+      "expectedCount": 3,
+      "completionTimesMs": [
+        1560,
+        3490,
+        5350
+      ],
+      "notes": "Low side gym view and three controlled returns, with a brief pause above and below.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-squats-03",
+      "exercise": "squats",
+      "mediaPath": "output/rep-benchmark/clips/reserve-squats-03.mp4",
+      "mediaSha256": "b28e13f2c5090c2da37bef9309aaa707caa03cd8c5eb5a48f67ca4b9017a8c6b",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/c09f1685-0217-4710-9dfb-66c39608b49d",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_023_squat_good_diagonal.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/c09f1685-0217-4710-9dfb-66c39608b49d/file_downloaded",
+        "originalSha256": "2f8547859168f88e79c9dda8cc610b1dfcb6ff7ace3b41899e03ade03cd192f0",
+        "rangeMs": [
+          270,
+          5650
+        ]
+      },
+      "subjectId": "mendeley-subject-023",
+      "view": "three-quarter",
+      "variant": "bodyweight squat",
+      "expectedCount": 3,
+      "completionTimesMs": [
+        1550,
+        3210,
+        4940
+      ],
+      "notes": "Three-quarter home hallway view with full lower-body framing and a quicker tempo.",
+      "trackingLoss": []
+    },
+    {
+      "id": "reserve-squats-04",
+      "exercise": "squats",
+      "mediaPath": "output/rep-benchmark/clips/reserve-squats-04.mp4",
+      "mediaSha256": "9019cd66b3b746652344126215bf935e1fda991c30ee411ee0475b861aefa0b9",
+      "source": {
+        "url": "https://data.mendeley.com/datasets/kgbb3yn47p/1/files/3878f11e-5e82-429e-99c1-6b9550d39fbd",
+        "name": "A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": "S Ashlesh Pai, Pratham PN, Advith P, and Abhishek Mashetty",
+        "originalMedia": "subject_021_squat_good_side.mp4",
+        "downloadUrl": "https://data.mendeley.com/public-files/datasets/kgbb3yn47p/files/3878f11e-5e82-429e-99c1-6b9550d39fbd/file_downloaded",
+        "originalSha256": "e073d50086e2a695c6fdd925f131dc43d3ecf48d8d42b2d05a34173512262edf",
+        "rangeMs": [
+          900,
+          5850
+        ]
+      },
+      "subjectId": "mendeley-subject-021",
+      "view": "side",
+      "variant": "bodyweight squat",
+      "expectedCount": 0,
+      "completionTimesMs": [],
+      "notes": "Standing hold after an earlier rep in the source. The excerpt contains no squat excursion.",
+      "trackingLoss": []
+    }
+  ]
+}

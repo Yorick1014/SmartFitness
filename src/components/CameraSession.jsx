@@ -37,6 +37,7 @@ export default function CameraSession({
   const [reading, setReading] = useState(null);
   const counter = useRef(null);
   const generation = useRef(0);
+  const reacquireSubject = useRef(false);
   const enabled = permitted && attempt > 0;
 
   const attachPreview = useCallback(
@@ -157,6 +158,10 @@ export default function CameraSession({
         lastVideoTime = currentTime;
         const age = generation.current;
         try {
+          if (reacquireSubject.current) {
+            tracker.resetSubject?.();
+            reacquireSubject.current = false;
+          }
           pending = tracker.estimate(video, videoWidth, videoHeight);
           const pose = await pending;
           if (stopped || failed) return;
@@ -243,6 +248,16 @@ export default function CameraSession({
     setAttempt((previous) => previous + 1);
   }
 
+  function recheck() {
+    if (phase !== "live") {
+      enable();
+      return;
+    }
+    generation.current++;
+    counter.current.reset();
+    reacquireSubject.current = true;
+  }
+
   function stop() {
     setAttempt(0);
     setPhase("idle");
@@ -262,6 +277,7 @@ export default function CameraSession({
     phase: permitted ? phase : "idle",
     notice: permitted ? notice : "",
     enable,
+    recheck,
     stop,
   });
 }

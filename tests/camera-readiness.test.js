@@ -38,6 +38,36 @@ test("the distance check also supports horizontal floor exercises", () => {
   assert.equal(pose.checkFraming(distant, 640, 480, true).distance, "far");
 });
 
+test("floor framing accepts a visible shoulder-to-ankle chain with an occluded face", () => {
+  const joints = standing().map((joint, index) =>
+    joint ? point(joint.y, joint.x, index === 0 ? 0.1 : joint.score) : null,
+  );
+  assert.deepEqual(pose.checkFraming(joints, 640, 480, true), {
+    visible: 6,
+    fullBody: true,
+    distance: "good",
+  });
+  assert.equal(pose.checkFraming(joints, 640, 480).fullBody, false);
+  joints[15] = point(639, 320);
+  assert.equal(pose.checkFraming(joints, 640, 480, true).fullBody, false);
+});
+
+test("a confident wrist near the edge still counts while a wrist outside the frame does not", () => {
+  const joints = standing();
+  joints[9] = point(365, 6, 0.5);
+  assert.equal(pose.checkFraming(joints, 640, 480).fullBody, true);
+  joints[9] = point(365, -1, 0.5);
+  assert.equal(pose.checkFraming(joints, 640, 480).fullBody, false);
+});
+
+test("floor framing tolerates a slightly clipped wrist while the rest of that side is in frame", () => {
+  const joints = standing();
+  joints[9] = point(365, 489, 0.72);
+  assert.equal(pose.checkFraming(joints, 640, 480, true).fullBody, true);
+  joints[9] = point(365, 510, 0.72);
+  assert.equal(pose.checkFraming(joints, 640, 480, true).fullBody, false);
+});
+
 test("tracking holds nine reps through framing loss and stable recovery", () => {
   assert.equal(typeof workout.applyCameraFrame, "function");
   const frame = (s, tracking, now, rep = false) =>

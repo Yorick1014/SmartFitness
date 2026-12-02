@@ -10,6 +10,7 @@
     "prebuild": "node scripts/setup-pose.mjs --check",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4174",
+    "benchmark:reps": "node scripts/rep-benchmark.mjs",
     "test": "node --test tests/*.test.js",
     "format": "prettier --write src tests",
     "format:check": "prettier --check src tests"
@@ -31,6 +32,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "playwright": "^1.65.1",
     "prettier": "^3.9.10",
     "vite": "^7.2.0"
   }

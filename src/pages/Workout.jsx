@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import NumberStepper from "../components/NumberStepper";
+import WorkoutRepEditor from "../components/WorkoutRepEditor";
 import { CameraOff, Plus, Minus, X } from "lucide-react";
 import { exercises } from "../domain/library";
 import Progress from "../components/Progress";
@@ -28,6 +29,7 @@ export default function Workout({
     ? exercises.find((item) => item.id === s.items[s.itemIndex + 1]?.exercise)
     : null;
   const [log, setLog] = useState(false);
+  const [editingReps, setEditingReps] = useState(false);
   const [rechecking, setRechecking] = useState(false);
   const manual = isManual(s);
   const endedTrackingAt =
@@ -38,6 +40,9 @@ export default function Workout({
   const focusManual = useRef(false);
   const pauseButton = useRef(null);
   const recoveryHeading = useRef(null);
+  const workoutHeading = useRef(null);
+  const restHeading = useRef(null);
+  const recentFocus = useRef(null);
   useEffect(() => {
     if (manual && focusManual.current) {
       focusManual.current = false;
@@ -80,11 +85,36 @@ export default function Workout({
   const active = s.status === "active";
   const interrupted = active && endedTrackingAt !== undefined;
   const gettingReady = Boolean(countdown && s.tracking && active);
+  const remaining = Math.max(0, s.target - s.setReps);
+  const stepName = isSeries ? current.name : `Set ${s.currentSet}`;
+  const finishedAtTarget = s.setReps >= s.target;
+  const targetsReached = s.setResults.filter((reps) => reps >= s.target).length;
+  useLayoutEffect(() => {
+    if (
+      !recentFocus.current ||
+      recentFocus.current.isConnected ||
+      document.activeElement !== document.body
+    )
+      return;
+    const fallback = onBreak
+      ? restHeading.current
+      : interrupted
+        ? recoveryHeading.current
+        : workoutHeading.current;
+    fallback?.focus();
+  }, [s.currentSet, onBreak, interrupted, active]);
   return (
-    <section className={`workout-stage ${log ? "show-log" : ""}`}>
+    <section
+      className={`workout-stage ${log ? "show-log" : ""}`}
+      onFocusCapture={(event) => {
+        recentFocus.current = event.target;
+      }}
+    >
       <div className="workout-canvas">
         <div className="workout-title">
-          <h1>{current.name}</h1>
+          <h1 ref={workoutHeading} tabIndex={-1}>
+            {current.name}
+          </h1>
           {isSeries && (
             <span className="series-progress">
               Move {s.itemIndex + 1} of {s.items.length}
@@ -119,13 +149,13 @@ export default function Workout({
         )}
         <aside className="workout-counter">
           <span>REPS REMAINING</span>
-          <strong>{s.target - s.setReps}</strong>
+          <strong>{remaining}</strong>
           <p>
             {isSeries ? "Move" : "Set"} {s.currentSet} of {s.sets}
           </p>
           <Progress
             label="Workout repetition progress"
-            value={s.reps}
+            value={Math.min(s.reps, s.totalTarget)}
             max={s.totalTarget}
           />
           <small>
@@ -138,8 +168,8 @@ export default function Workout({
             : gettingReady
               ? `Get ready: ${countdown}`
               : resting
-                ? `Set ${s.currentSet} complete. Resting.`
-                : `Set ${s.currentSet} of ${s.sets}. ${s.target - s.setReps} repetitions remaining.`}
+                ? `${stepName} ${finishedAtTarget ? "complete" : "ended early"}. Resting. ${isSeries ? `Next: ${nextMove?.name}, ${s.items[s.itemIndex + 1]?.target} reps.` : ""}`
+                : `${isSeries ? `Move ${s.currentSet} of ${s.sets}: ${stepName}` : `${stepName} of ${s.sets}`}. ${remaining} repetitions remaining.`}
         </p>
         {active && !manual && (
           <TrackingStatus
@@ -158,7 +188,7 @@ export default function Workout({
             rechecking={showingGuide}
             onRecheck={() => {
               setRechecking(endedTrackingAt);
-              camera.enable();
+              camera.recheck();
               recoveryHeading.current?.focus();
             }}
             headingRef={recoveryHeading}
@@ -188,7 +218,9 @@ export default function Workout({
                 <Plus size={19} aria-hidden="true" />
                 Add rep
               </button>
-              <button onClick={workout.finishSet}>Finish set</button>
+              <button onClick={workout.finishSet} disabled={!s.setReps}>
+                Finish {isSeries ? "move" : "set"} early
+              </button>
             </div>
           </section>
         )}
@@ -207,9 +239,12 @@ export default function Workout({
             ) : (
               <>
                 <span>
-                  {isSeries ? "MOVE" : "SET"} {s.currentSet} COMPLETE
+                  {isSeries ? "MOVE" : "SET"} {s.currentSet}{" "}
+                  {finishedAtTarget ? "COMPLETE" : "ENDED EARLY"}
                 </span>
-                <h2>{paused ? "Rest paused" : "Rest"}</h2>
+                <h2 ref={restHeading} tabIndex={-1}>
+                  {paused ? "Rest paused" : "Rest"}
+                </h2>
                 <strong className="big" role="timer">
                   {format(s.restRemaining)}
                 </strong>
@@ -271,11 +306,28 @@ export default function Workout({
               Sets
             </button>
           )}
+          <button
+            disabled={Boolean(countdown)}
+            onClick={() => {
+              if (workout.beginRepEdit()) setEditingReps(true);
+            }}
+          >
+            Edit reps
+          </button>
           <button className="end-action" onClick={onEnd}>
             End
           </button>
         </div>
       </div>
+      {editingReps && (
+        <WorkoutRepEditor
+          session={s}
+          onClose={(counts) => {
+            workout.finishRepEdit(counts);
+            setEditingReps(false);
+          }}
+        />
+      )}
       {log && !isSeries && (
         <aside
           className="set-drawer"
@@ -295,13 +347,13 @@ export default function Workout({
           </div>
           <div className="set-log-progress">
             <span>
-              {s.completedSets} of {s.sets} sets complete
+              {targetsReached} of {s.sets} set targets met
             </span>
             <strong>{s.reps} reps</strong>
           </div>
           <Progress
-            label="Completed sets"
-            value={s.completedSets}
+            label="Set targets met"
+            value={targetsReached}
             max={s.sets}
           />
           <div className="set-list">
@@ -322,7 +374,13 @@ export default function Workout({
                   <div className="set-card-heading">
                     <h3>Set {i + 1}</h3>
                     <span className="set-status">
-                      {done ? "✓ Done" : current ? "Current" : "Up next"}
+                      {done
+                        ? reps >= s.target
+                          ? "Target met"
+                          : "Ended early"
+                        : current
+                          ? "Current"
+                          : "Up next"}
                     </span>
                   </div>
                   <div className="set-card-values">

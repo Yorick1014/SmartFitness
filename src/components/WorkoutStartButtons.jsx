@@ -1,24 +1,27 @@
-import React, { useId } from "react";
-import { ArrowRight, Video } from "lucide-react";
+import React from "react";
+import { CameraOff, Video } from "lucide-react";
 import VoiceControls from "./VoiceControls";
 
 export default function WorkoutStartButtons({ disabled, voice }) {
-  const cameraHint = useId();
   return (
     <div className="workout-start-actions">
-      <p id={cameraHint} className="counting-hint">
-        Check your camera or count reps manually.
-      </p>
       <button
         className="primary start-mode"
         type="submit"
         data-workout-start
-        aria-describedby={cameraHint}
         disabled={disabled}
       >
         <Video size={18} aria-hidden="true" />
         Check camera
-        <ArrowRight size={16} aria-hidden="true" />
+      </button>
+      <button
+        className="start-mode"
+        type="submit"
+        value="manual"
+        disabled={disabled}
+      >
+        <CameraOff size={18} aria-hidden="true" />
+        Start without tracking
       </button>
       <div className="workout-start-extras">
         <VoiceControls

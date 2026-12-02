@@ -29,10 +29,22 @@ function torsoTilt([shoulder, hip]) {
   return x || y ? (Math.atan2(y, x) * 180) / Math.PI : null;
 }
 
+function shoulderElevation(joints, side) {
+  const shoulder = joints?.[5 + side];
+  const ankle = joints?.[15 + side];
+  if (!(
+    shoulder?.score >= minJointConfidence && ankle?.score >= minJointConfidence
+  ))
+    return null;
+  const height = ankle.y - shoulder.y;
+  const length = Math.hypot(ankle.x - shoulder.x, height);
+  return length ? height / length : null;
+}
+
 const profiles = {
   squats: {
     joints: knee,
-    start: 155,
+    start: 142,
     target: 115,
     angleLabel: "Knee angle",
     framing: "Keep your hip, knee and ankle in view.",
@@ -52,8 +64,11 @@ const profiles = {
   },
   pushups: {
     joints: elbow,
-    start: 150,
+    start: 140,
     target: 115,
+    elevation: shoulderElevation,
+    projectedTarget: 124,
+    minimumDrop: 0.12,
     angleLabel: "Elbow angle",
     framing: "Use a low side view with your shoulder, elbow and wrist visible.",
     prompts: [
@@ -79,7 +94,7 @@ const profiles = {
   },
   situps: {
     joints: trunk,
-    start: 24,
+    start: 14,
     target: 50,
     angleLabel: "Torso tilt",
     framing: "Use a low side view with your shoulder, hip and knee in frame.",
@@ -100,25 +115,37 @@ const bodySides = [
 ];
 
 export const isFloorExercise = (id) => id === "pushups" || id === "situps";
+export const framingLandmarkTarget = (floor) => (floor ? 6 : 7);
 
 export function checkFraming(joints, width, height, floor = false) {
   if (!joints) return { visible: 0, fullBody: false, distance: null };
   const margin = Math.min(width, height) * 0.025;
-  const inFrame = (joint) =>
+  const wristInset = floor ? -2 * margin : 0;
+  const inFrame = (joint, inset = margin) =>
     joint?.score >= minJointConfidence &&
-    joint.x >= margin &&
-    joint.x <= width - margin &&
-    joint.y >= margin &&
-    joint.y <= height - margin;
-  const head = joints.slice(0, 5).find(inFrame);
+    joint.x >= inset &&
+    joint.x <= width - inset &&
+    joint.y >= inset &&
+    joint.y <= height - inset;
+  const head = floor
+    ? null
+    : joints.slice(0, 5).find((joint) => inFrame(joint));
   const [left, right] = bodySides.map((side) =>
-    side.map((index) => joints[index]).filter(inFrame),
+    side
+      .filter((index) =>
+        inFrame(
+          joints[index],
+          index === 9 || index === 10 ? wristInset : margin,
+        ),
+      )
+      .map((index) => joints[index]),
   );
   const side = left.length >= right.length ? left : right;
   const visible = side.length + Number(Boolean(head));
-  if (visible < 7) return { visible, fullBody: false, distance: null };
+  if (visible < framingLandmarkTarget(floor))
+    return { visible, fullBody: false, distance: null };
 
-  const points = [...side, head];
+  const points = head ? [...side, head] : side;
   const xs = points.map(({ x }) => x);
   const ys = points.map(({ y }) => y);
   const xSpan = (Math.max(...xs) - Math.min(...xs)) / width;
@@ -128,61 +155,70 @@ export function checkFraming(joints, width, height, floor = false) {
   return { visible, fullBody: true, distance };
 }
 
-export function createPoseCounter(exercise) {
-  const profile = profiles[exercise];
-  if (!supportsCamera(exercise))
-    throw new Error("Camera tracking is unavailable for this exercise.");
+const singleSideGapMs = 320;
+const framingGapMs = 160;
 
+function createCycle(profile) {
   const rising = profile.target > profile.start;
   let phase = 0;
   let streak = 0;
-  let side = null;
+  let targetAt = null;
+  let lastValidAt = null;
+  let startElevation = null;
 
   function reset() {
     phase = 0;
     streak = 0;
-    side = null;
+    targetAt = null;
+    lastValidAt = null;
+    startElevation = null;
   }
 
   return {
     reset,
-    update(joints) {
-      const sides = profile.joints.map((indices) =>
-        indices.map((index) => joints?.[index]),
-      );
-      const confidence = sides.map((points) =>
-        Math.min(...points.map((point) => point?.score ?? 0)),
-      );
-      if (side === null || confidence[side] < minJointConfidence) {
-        reset();
-        side = confidence[0] >= confidence[1] ? 0 : 1;
-      }
-      const points = sides[side];
+    update(points, confidence, now, elevation) {
+      if (lastValidAt !== null && now - lastValidAt > singleSideGapMs) reset();
       const angle =
-        confidence[side] >= minJointConfidence
+        confidence >= minJointConfidence
           ? (profile.measure ?? jointAngle)(points)
           : null;
       if (!Number.isFinite(angle)) {
-        reset();
+        streak = 0;
         return {
           tracking: false,
           angle: null,
           angleLabel: profile.angleLabel,
           prompt: profile.framing,
-          rep: false,
+          completedTargetAt: null,
+          returningAt: phase === 2 ? targetAt : null,
         };
       }
 
+      lastValidAt = now;
       const atStart = rising ? angle <= profile.start : angle >= profile.start;
+      if (atStart && phase !== 2 && Number.isFinite(elevation))
+        startElevation = Math.max(startElevation ?? elevation, elevation);
+      // The normalized shoulder drop confirms a push-up when the side view
+      // makes an otherwise deep bend look shallower at the elbow.
+      const projectedTarget =
+        angle <= profile.projectedTarget &&
+        Number.isFinite(startElevation) &&
+        Number.isFinite(elevation) &&
+        startElevation - elevation >= profile.minimumDrop;
       const atTarget =
-        (rising ? angle >= profile.target : angle <= profile.target) &&
+        (projectedTarget ||
+          (rising ? angle >= profile.target : angle <= profile.target)) &&
         (profile.atTarget?.(points) ?? true);
       const reached = phase === 1 ? atTarget : atStart;
       streak = reached ? streak + 1 : 0;
-      let rep = false;
+      let completedTargetAt = null;
       if (streak >= 2) {
         streak = 0;
-        rep = phase === 2;
+        if (phase === 1) targetAt = now;
+        if (phase === 2) {
+          completedTargetAt = targetAt;
+          startElevation = elevation ?? null;
+        }
         phase = phase === 1 ? 2 : 1;
       }
       return {
@@ -190,7 +226,99 @@ export function createPoseCounter(exercise) {
         angle: Math.round(angle),
         angleLabel: profile.angleLabel,
         prompt: profile.prompts[phase],
-        rep,
+        completedTargetAt,
+        returningAt: phase === 2 ? targetAt : null,
+      };
+    },
+  };
+}
+
+const twoArmTargetWindowMs = 220;
+
+export function createPoseCounter(exercise) {
+  if (!supportsCamera(exercise))
+    throw new Error("Camera tracking is unavailable for this exercise.");
+  const profile = profiles[exercise];
+  const curls = exercise === "curls";
+  const cycles = profile.joints.map(() => createCycle(profile));
+  let lastRep = null;
+  let lastTrackedAt = null;
+  let pendingCurl = null;
+
+  function countCurl(readings) {
+    if (pendingCurl) {
+      if (readings[pendingCurl.side].returningAt === pendingCurl.targetAt)
+        return false;
+      pendingCurl = null;
+      return true;
+    }
+
+    const side = readings.findIndex(
+      ({ completedTargetAt }) => completedTargetAt !== null,
+    );
+    if (side < 0) return false;
+    const partner = 1 - side;
+    const partnerTarget = readings[partner].returningAt;
+    if (
+      partnerTarget !== null &&
+      Math.abs(partnerTarget - readings[side].completedTargetAt) <=
+        twoArmTargetWindowMs
+    ) {
+      pendingCurl = { side: partner, targetAt: partnerTarget };
+      return false;
+    }
+    return true;
+  }
+
+  return {
+    reset() {
+      cycles.forEach((cycle) => cycle.reset());
+      lastRep = null;
+      lastTrackedAt = null;
+      pendingCurl = null;
+    },
+    update(joints, now = performance.now()) {
+      const sides = profile.joints.map((indices) =>
+        indices.map((index) => joints?.[index]),
+      );
+      const confidence = sides.map((points) =>
+        Math.min(...points.map((point) => point?.score ?? 0)),
+      );
+      const strongest = confidence[0] >= confidence[1] ? 0 : 1;
+      const readings = cycles.map((cycle, index) =>
+        cycle.update(
+          sides[index],
+          confidence[index],
+          now,
+          profile.elevation?.(joints, index),
+        ),
+      );
+      const visible = readings.some(({ tracking }) => tracking);
+      if (visible) lastTrackedAt = now;
+      const tracking =
+        lastTrackedAt !== null && now - lastTrackedAt <= framingGapMs;
+      if (!tracking) {
+        cycles.forEach((cycle) => cycle.reset());
+        lastRep = null;
+        pendingCurl = null;
+      }
+      const repSide = readings.findIndex(
+        ({ completedTargetAt }, index) =>
+          completedTargetAt !== null &&
+          (!lastRep ||
+            lastRep.side === index ||
+            completedTargetAt >= lastRep.now),
+      );
+      if (!curls && repSide >= 0) lastRep = { side: repSide, now };
+      const returningSide = readings.findIndex(
+        ({ returningAt, tracking }) => tracking && returningAt !== null,
+      );
+      const { returningAt, completedTargetAt, ...reading } =
+        readings[returningSide >= 0 ? returningSide : strongest];
+      return {
+        ...reading,
+        tracking,
+        rep: curls ? countCurl(readings) : repSide >= 0,
       };
     },
   };

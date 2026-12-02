@@ -1,27 +1,30 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as engine from "../domain/session";
 import {
   applyCameraFrame,
   applySession,
   createSeriesSession,
   endSession,
+  setRepCount,
 } from "../domain/workout";
 export function useWorkout() {
   const [session, setSession] = useState(null),
     [countdown, setCountdown] = useState(0);
+  const resumeAfterRepEdit = useRef(null);
+  const ticking = !countdown && ["active", "resting"].includes(session?.status);
   useEffect(() => {
     if (!countdown || !session?.tracking || session.status !== "active") return;
     const id = setTimeout(() => setCountdown((n) => n - 1), 1000);
     return () => clearTimeout(id);
   }, [countdown, session?.tracking, session?.status]);
   useEffect(() => {
-    if (!session || countdown || session.status === "completed") return;
+    if (!ticking) return;
     const timer = setInterval(
       () => setSession((s) => applySession(s, engine.tick)),
       1000,
     );
     return () => clearInterval(timer);
-  }, [!!session, countdown, session?.status === "completed"]);
+  }, [ticking]);
   const onPose = useCallback((frame) => {
     setSession((s) => applyCameraFrame(s, frame));
   }, []);
@@ -44,17 +47,57 @@ export function useWorkout() {
     setCountdown(manual ? 0 : 3);
   }
 
+  function isEditingReps() {
+    return resumeAfterRepEdit.current !== null;
+  }
+
+  function beginRepEdit() {
+    if (
+      !session ||
+      countdown ||
+      session.status === "completed" ||
+      isEditingReps()
+    )
+      return false;
+    resumeAfterRepEdit.current = session.status !== "paused";
+    setSession((s) => (s ? engine.pause(s) : s));
+    return true;
+  }
+
+  function finishRepEdit(counts) {
+    const resume = resumeAfterRepEdit.current;
+    if (resume === null) return;
+    resumeAfterRepEdit.current = null;
+    setSession((s) => {
+      if (!s) return s;
+      const updated = Object.entries(counts).reduce(
+        (current, [index, reps]) => setRepCount(current, Number(index), reps),
+        s,
+      );
+      return resume ? engine.resume(updated) : updated;
+    });
+  }
+
   return {
     session,
     countdown,
     start,
     startSeries,
     onPose,
+    isEditingReps,
+    beginRepEdit,
+    finishRepEdit,
     continueManually: () => {
       setCountdown(0);
       setSession((s) => (s ? engine.continueManually(s) : s));
     },
     addManualRep: () => setSession((s) => applySession(s, engine.addManualRep)),
+    adjustRep: (index, change) =>
+      setSession((s) =>
+        s
+          ? setRepCount(s, index, (s.setResults[index] ?? s.setReps) + change)
+          : s,
+      ),
     finishSet: () => setSession((s) => applySession(s, engine.finishSet)),
     setPaused: (paused) => {
       setSession((s) =>
@@ -71,9 +114,13 @@ export function useWorkout() {
       ),
     skipRest: () => setSession((s) => applySession(s, engine.skipRest)),
     end: () => {
+      resumeAfterRepEdit.current = null;
       setCountdown(0);
       setSession(endSession);
     },
-    clear: () => setSession(null),
+    clear: () => {
+      resumeAfterRepEdit.current = null;
+      setSession(null);
+    },
   };
 }

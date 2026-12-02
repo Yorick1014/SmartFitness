@@ -1691,23 +1691,24 @@ input[aria-invalid="true"] {
 }
 .workout-start-actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 8px;
-}
-.counting-hint {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
 }
 .start-mode {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 46px;
-  font-size: 13px;
+  padding-inline: 6px;
+  font-size: 12px;
+}
+.start-mode svg {
+  flex: none;
 }
 .workout-start-extras {
   display: grid;
+  grid-column: 1 / -1;
   justify-items: start;
   gap: 5px;
   padding-top: 4px;
@@ -2082,4 +2083,61 @@ input[aria-invalid="true"] {
 }
 .overlay .rest-nudge:hover:not(:disabled) {
   background: #ffffff0d;
+}
+
+@media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+  .immersive .sidebar {
+    display: none;
+  }
+  .immersive main {
+    margin: 0;
+    width: 100%;
+    padding: 8px max(8px, env(safe-area-inset-right)) 8px
+      max(8px, env(safe-area-inset-left));
+  }
+  .workout-stage {
+    height: calc(100dvh - 16px);
+    min-height: 0;
+  }
+  .show-log .workout-canvas {
+    height: calc(100dvh - 16px);
+  }
+  .workout-title,
+  .show-log .workout-title {
+    top: 14px;
+    left: 14px;
+    max-width: min(190px, calc(33% - 22px));
+  }
+  .workout-title h1 {
+    font-size: 26px;
+  }
+  .workout-counter,
+  .show-log .workout-counter {
+    top: 14px;
+    right: 12px;
+    width: 123px;
+    padding: 12px 7px;
+  }
+  .workout-counter > strong,
+  .show-log .workout-counter > strong {
+    font-size: 48px;
+  }
+  .workout-counter > span {
+    font-size: 9px;
+  }
+  .workout-dock {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .overlay {
+    gap: 5px;
+    padding: 10px 12px 60px;
+    text-align: center;
+  }
+  .overlay .big {
+    font-size: clamp(42px, 15dvh, 60px);
+    line-height: 1;
+  }
+  .rest-editor {
+    gap: 2px;
+  }
 }

@@ -1,4 +1,5 @@
 import wasm from "onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url";
+import { createPoseSubjectSelector } from "../domain/pose-subject";
 
 const size = 640;
 const pixels = size * size;
@@ -31,6 +32,7 @@ export async function createRtmoTracker() {
   const ctx = frame.getContext("2d", { willReadFrequently: true });
   const bgr = new Float32Array(3 * pixels);
   const input = new ort.Tensor("float32", bgr, [1, 3, size, size]);
+  const subjectTracker = createPoseSubjectSelector();
 
   return {
     async estimate(image, width, height) {
@@ -60,16 +62,22 @@ export async function createRtmoTracker() {
       }
       light /= 64;
       const { dets, keypoints } = await session.run({ input });
-      const people = Array.from(
-        { length: dets.dims[1] },
-        (_, index) => index,
-      ).filter((index) => dets.data[index * 5 + 4] >= detectionThreshold);
-      if (people.length !== 1)
-        return { joints: null, multiple: people.length > 1, light };
+      const people = [];
+      for (let index = 0; index < dets.dims[1]; index++) {
+        const offset = index * 5;
+        if (dets.data[offset + 4] >= detectionThreshold)
+          people.push({
+            index,
+            bounds: dets.data.subarray(offset, offset + 4),
+          });
+      }
+      const subject = subjectTracker.select(people);
+      if (subject.index < 0)
+        return { joints: null, multiple: subject.multiple, light };
 
       const count = keypoints.dims[2];
       const joints = Array.from({ length: count }, (_, index) => {
-        const offset = (people[0] * count + index) * 3;
+        const offset = (subject.index * count + index) * 3;
         return {
           x: (keypoints.data[offset] - left) / scale,
           y: (keypoints.data[offset + 1] - top) / scale,
@@ -78,6 +86,7 @@ export async function createRtmoTracker() {
       });
       return { joints, multiple: false, light };
     },
+    resetSubject: subjectTracker.reset,
     release: () => session.release(),
   };
 }

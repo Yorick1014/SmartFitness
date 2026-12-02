@@ -15,6 +15,30 @@ import { supportsCamera } from "../domain/pose";
 
 const byId = (id) => exercises.find((e) => e.id === id);
 
+function SeriesReps({ exercise, reps, onChange }) {
+  const [value, setValue] = useState(reps);
+  const id = `series-reps-${exercise.id}`;
+  return (
+    <div className="series-reps">
+      <label htmlFor={id}>Reps</label>
+      <NumberStepper
+        id={id}
+        label={`${exercise.name} repetitions`}
+        min={1}
+        max={100}
+        required
+        value={value}
+        onChange={(next) => {
+          setValue(next);
+          const count = Number(next);
+          if (Number.isInteger(count) && count >= 1 && count <= 100)
+            onChange(count);
+        }}
+      />
+    </div>
+  );
+}
+
 export default function SeriesSetup({
   series,
   setSeries,
@@ -32,6 +56,7 @@ export default function SeriesSetup({
     (e) => supportsCamera(e.id) && !series.some((i) => i.exercise === e.id),
   );
   const total = seriesTotal(series);
+  const seriesSummary = `${series.length} ${series.length === 1 ? "move" : "moves"} · ${total} ${total === 1 ? "rep" : "reps"}`;
   function dropAt(index) {
     if (dragIndex != null && dragIndex !== index)
       setSeries(moveItem(series, dragIndex, index));
@@ -45,15 +70,21 @@ export default function SeriesSetup({
       </button>
       <header>
         <h1>Build your series</h1>
-        <p>Choose exercises with camera counting and set their order.</p>
+        <p>Choose exercises and set their order.</p>
       </header>
-      <div className="setup-grid">
+      <form
+        className="setup-grid"
+        ref={startForm}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (series.length)
+            onStart(e.nativeEvent.submitter?.value === "manual");
+        }}
+      >
         <div>
           <div className="section-heading">
             <h2>Your moves</h2>
-            <span>
-              {series.length} moves · {total} reps
-            </span>
+            <span>{seriesSummary}</span>
           </div>
           <ol className="series-list">
             {series.map((item, index) => {
@@ -93,19 +124,13 @@ export default function SeriesSetup({
                       {e.equipment} · {e.primary.join(" · ")}
                     </span>
                   </div>
-                  <div className="series-reps">
-                    <label htmlFor={`series-reps-${item.exercise}`}>Reps</label>
-                    <NumberStepper
-                      id={`series-reps-${item.exercise}`}
-                      label={`${e.name} repetitions`}
-                      min={1}
-                      max={100}
-                      value={item.reps}
-                      onChange={(value) =>
-                        setSeries(setReps(series, item.exercise, value))
-                      }
-                    />
-                  </div>
+                  <SeriesReps
+                    exercise={e}
+                    reps={item.reps}
+                    onChange={(value) =>
+                      setSeries(setReps(series, item.exercise, value))
+                    }
+                  />
                   <div className="series-order">
                     <button
                       type="button"
@@ -183,14 +208,7 @@ export default function SeriesSetup({
             </div>
           )}
         </div>
-        <form
-          className="card session-plan"
-          ref={startForm}
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (series.length) onStart();
-          }}
-        >
+        <section className="card session-plan">
           <h2>Series plan</h2>
           <p className="muted small">
             Each move runs as one set. Set the reps per move above.
@@ -211,13 +229,11 @@ export default function SeriesSetup({
           </div>
           <div className="previous">
             <span>Series total</span>
-            <strong>
-              {series.length} moves · {total} reps
-            </strong>
+            <strong>{seriesSummary}</strong>
           </div>
           <WorkoutStartButtons voice={voice} disabled={!series.length} />
-        </form>
-      </div>
+        </section>
+      </form>
     </>
   );
 }

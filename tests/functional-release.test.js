@@ -54,6 +54,158 @@ for (const [exercise, from, to, frame] of [
   });
 }
 
+function twoArmPose(left, right) {
+  const a = anglePose([5, 7, 9], left);
+  const b = anglePose([6, 8, 10], right);
+  return a.map((joint, index) => joint ?? b[index]);
+}
+
+test("alternating curls count cycles from both arms", () => {
+  const counter = createPoseCounter("curls");
+  const frames = [
+    [170, 170],
+    [170, 170],
+    [50, 170],
+    [50, 170],
+    [170, 170],
+    [170, 170],
+    [170, 50],
+    [170, 50],
+    [170, 170],
+    [170, 170],
+  ];
+  assert.deepEqual(
+    frames.flatMap(([left, right], i) =>
+      counter.update(twoArmPose(left, right), i * 100).rep ? [i] : [],
+    ),
+    [5, 9],
+  );
+});
+
+test("a curl performed with both arms counts once when one arm returns slightly later", () => {
+  const counter = createPoseCounter("curls");
+  const frames = [
+    [170, 170],
+    [170, 170],
+    [50, 50],
+    [50, 50],
+    [170, 90],
+    [170, 170],
+    [170, 170],
+  ];
+  assert.deepEqual(
+    frames.flatMap(([left, right], i) =>
+      counter.update(twoArmPose(left, right), i * 100).rep ? [i] : [],
+    ),
+    [6],
+  );
+});
+
+test("a bilateral curl counts once after both arms return even with a slower arm", () => {
+  const counter = createPoseCounter("curls");
+  const frames = [
+    [160, 160],
+    [160, 160],
+    [65, 65],
+    [60, 60],
+    [130, 80],
+    [155, 100],
+    [160, 125],
+    [160, 140],
+    [160, 160],
+    [160, 160],
+  ];
+  assert.deepEqual(
+    frames.flatMap(([left, right], i) =>
+      counter.update(twoArmPose(left, right), i * 100).rep ? [i] : [],
+    ),
+    [9],
+  );
+});
+
+test("alternating curls with close returns stay distinct when their peaks are separate", () => {
+  const counter = createPoseCounter("curls");
+  const frames = [
+    [160, 160],
+    [160, 160],
+    [60, 160],
+    [60, 160],
+    [90, 100],
+    [100, 60],
+    [160, 60],
+    [160, 160],
+    [160, 160],
+  ];
+  assert.deepEqual(
+    frames.flatMap(([left, right], i) =>
+      counter.update(twoArmPose(left, right), i * 100).rep ? [i] : [],
+    ),
+    [7, 8],
+  );
+});
+
+test("an overhead press can be counted on the side that clearly reaches extension", () => {
+  const counter = createPoseCounter("shoulderpress");
+  const frames = [
+    [90, 90],
+    [90, 90],
+    [133, 167],
+    [133, 167],
+    [90, 90],
+    [90, 90],
+  ];
+  assert.deepEqual(
+    frames.flatMap(([left, right], i) =>
+      counter.update(twoArmPose(left, right), i * 100).rep ? [i] : [],
+    ),
+    [5],
+  );
+});
+
+test("both sides of the same push-up count as one even if the return thresholds differ", () => {
+  const counter = createPoseCounter("pushups");
+  const frames = [
+    [170, 170],
+    [170, 170],
+    [90, 90],
+    [90, 90],
+    [170, 125],
+    [170, 130],
+    [170, 140],
+    [170, 145],
+    [170, 170],
+    [170, 170],
+  ];
+  assert.deepEqual(
+    frames.flatMap(([left, right], i) =>
+      counter.update(twoArmPose(left, right), i * 100).rep ? [i] : [],
+    ),
+    [5],
+  );
+});
+
+test("a low side-view push-up counts despite a projected elbow angle above the normal cutoff", () => {
+  const counter = createPoseCounter("pushups");
+  const angles = [160, 160, 123, 121, 161, 162];
+  const events = angles.flatMap((angle, index) => {
+    const joints = anglePose([5, 7, 9], angle);
+    joints[15] = point(101, index === 2 || index === 3 ? 55 : 78);
+    return counter.update(joints, index * 100).rep ? [index] : [];
+  });
+  assert.deepEqual(events, [5]);
+});
+
+test("elbow motion with a mostly stationary trunk does not trigger the side-view push-up fallback", () => {
+  const counter = createPoseCounter("pushups");
+  const angles = [160, 160, 123, 121, 161, 162];
+  const readings = angles.map((angle, index) => {
+    const joints = anglePose([5, 7, 9], angle);
+    joints[15] = point(101, 78);
+    return counter.update(joints, index * 100).rep;
+  });
+  assert.equal(readings.some(Boolean), false);
+});
+
 test("ending a camera series preserves only its detected reps", () => {
   let session = createSeriesSession([
     { exercise: "squats", target: 1, rest: 0 },
