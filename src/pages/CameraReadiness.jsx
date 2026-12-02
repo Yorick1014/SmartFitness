@@ -35,25 +35,19 @@ export default function CameraReadiness({
   const floor = isFloorExercise(exercise.id);
   const landmarkTarget = framingLandmarkTarget(floor);
   const { reading, phase, notice } = camera;
-  const ready = phase === "live" && reading?.ready;
+  const live = phase === "live";
+  const ready = live && reading?.ready;
   const starting = phase === "starting";
   const retry = phase === "error" || phase === "stalled";
   const focusAfterEnable = useRef(false);
-  const cameraStatus = useRef(null);
   const cameraStart = useRef(null);
 
   useLayoutEffect(() => {
-    if (phase !== "live" || !focusAfterEnable.current) return;
-    if (
-      document.activeElement === document.body ||
-      (ready && document.activeElement === cameraStatus.current)
-    ) {
-      const target = ready ? cameraStart : cameraStatus;
-      target.current?.focus({ preventScroll: true });
-    }
-    if (document.activeElement !== cameraStatus.current)
-      focusAfterEnable.current = false;
-  }, [phase, ready]);
+    if (!live || !focusAfterEnable.current) return;
+    focusAfterEnable.current = false;
+    if (document.activeElement === document.body)
+      cameraStart.current?.focus({ preventScroll: true });
+  }, [live]);
 
   const visible = reading?.visible ?? 0;
   const status = ready
@@ -80,16 +74,17 @@ export default function CameraReadiness({
       </button>
       <header className="readiness-heading">
         <h1>Camera Readiness</h1>
-        <p>Check your framing before starting {exercise.name}.</p>
+        <p>
+          Set up your camera for {exercise.name}. Once it’s live, you can start
+          the workout and then step into frame.
+        </p>
       </header>
       <div className="readiness-grid">
         <section className="readiness-preview" aria-label="Camera framing">
           <CameraPreview camera={camera} guide floor={floor} />
           <div
             className={`readiness-detection ${ready ? "ready" : ""}`}
-            ref={cameraStatus}
             role="status"
-            tabIndex={-1}
           >
             {ready ? (
               <CircleCheck size={18} aria-hidden="true" />
@@ -98,7 +93,7 @@ export default function CameraReadiness({
             )}
             {status}
           </div>
-          {phase !== "live" && (
+          {!live && (
             <div className="readiness-camera-action">
               {notice && <p role="status">{notice}</p>}
               <button
@@ -132,7 +127,7 @@ export default function CameraReadiness({
           className="readiness-start"
           onSubmit={(event) => {
             event.preventDefault();
-            if (ready) onStart(false);
+            if (live) onStart(false);
           }}
         >
           <button
@@ -140,7 +135,7 @@ export default function CameraReadiness({
             type="submit"
             ref={cameraStart}
             data-workout-start
-            disabled={!ready}
+            disabled={!live}
           >
             Start workout
             <ArrowRight size={17} aria-hidden="true" />

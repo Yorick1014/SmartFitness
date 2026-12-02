@@ -30,7 +30,7 @@ Camera counting supports **biceps curls, squats, push-ups, shoulder presses, and
 
 The setup command downloads OpenMMLab’s [RTMO-L Body7 ONNX archive](https://github.com/open-mmlab/mmpose/blob/main/configs/body_2d_keypoint/rtmo/body7/rtmo_body7.md), verifies its SHA-256, and saves the model at `public/models/rtmo-l.onnx`. If you already have the archive, run `npm run setup:pose -- /path/to/archive.zip`. You can also extract `end2end.onnx` to the model path yourself. Install the model before building the production bundle.
 
-Choose a supported exercise. Select **Start without tracking** to log reps manually, or select **Check camera** for automatic counting. On Camera Readiness, select **Enable camera**, follow the framing guidance, and select **Start workout** once framing is ready.
+Choose a supported exercise. Select **Start without tracking** to log reps manually, or select **Check camera** for automatic counting. On Camera Readiness, select **Enable camera** and then **Start workout** once the camera is live. Step into frame and wait for the countdown before starting your reps.
 
 If tracking is interrupted, the workout holds the current count. **Recheck camera position** opens the framing guide. Tracking resumes once your full body is in view, and the next complete movement adds a rep. Count manually with **Add rep**, or use **Finish set early** to close a partial set. In alternating biceps curls, each arm's complete movement adds one rep. Curling both arms together adds one rep for the combined movement. Video stays in the browser, and History stores workout summaries.
 
@@ -38,7 +38,7 @@ Use **Edit reps** to correct a set or series move during the workout or before s
 
 ## Voice controls
 
-On a setup screen, install Chrome’s English voice pack if prompted, choose **Enable voice commands**, and grant microphone permission. Say **Start** to open Camera Readiness, **Enable camera** to start the preview, and **Start** again when tracking is ready. During a workout say **Pause**, **Resume**, **Skip rest**, or **Finish workout**. Say **Confirm finish** to review results or **Cancel** to continue. You can prefix any command with **SmartFitness**. Chrome runs recognition on-device. The mic stops when you disable listening or leave the workout, setup, or settings screen.
+On a setup screen, install Chrome’s English voice pack if prompted, choose **Enable voice commands**, and grant microphone permission. Say **Start** to open Camera Readiness, **Enable camera** to start the preview, and **Start** again when the camera is live. During a workout say **Pause**, **Resume**, **Skip rest**, or **Finish workout**. Say **Confirm finish** to review results or **Cancel** to continue. You can prefix any command with **SmartFitness**. Chrome runs recognition on-device. The mic stops when you disable listening or leave the workout, setup, or settings screen.
 
 Enable **Spoken counts** in Camera Readiness or Settings to hear rep counts, rest cues, and tracking alerts. The readiness screen also lets you adjust the volume and test speech.
 

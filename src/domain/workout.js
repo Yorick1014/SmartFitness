@@ -151,6 +151,7 @@ export function applyCameraFrame(session, { tracking, rep, failed, now }) {
   const { trackingStatus, trackingLostAt, trackingFoundAt, trackingResumedAt } =
     session;
   if (!tracking) {
+    if (trackingStatus === "waiting" && !failed) return session;
     const lostAt = trackingLostAt ?? now;
     const status =
       failed ||

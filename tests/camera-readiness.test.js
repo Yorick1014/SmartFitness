@@ -68,6 +68,20 @@ test("floor framing tolerates a slightly clipped wrist while the rest of that si
   assert.equal(pose.checkFraming(joints, 640, 480, true).fullBody, false);
 });
 
+test("a camera workout waits for the first usable pose without interrupting", () => {
+  const waiting = session.createSession("squats", 12);
+  let s = workout.applyCameraFrame(waiting, { tracking: false, now: 0 });
+  s = workout.applyCameraFrame(s, { tracking: false, now: 5000 });
+  assert.equal(s.trackingStatus, "waiting");
+  assert.equal(session.tick(s, 5).elapsed, 0);
+
+  s = workout.applyCameraFrame(s, { tracking: true, now: 6000, rep: true });
+  assert.equal(s.trackingStatus, "good");
+  assert.equal(s.tracking, true);
+  assert.equal(s.setReps, 0);
+  assert.equal(s.trackingResumedAt, undefined);
+});
+
 test("tracking holds nine reps through framing loss and stable recovery", () => {
   assert.equal(typeof workout.applyCameraFrame, "function");
   const frame = (s, tracking, now, rep = false) =>

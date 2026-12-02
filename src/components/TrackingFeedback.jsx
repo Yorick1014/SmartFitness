@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 const statuses = {
-  waiting: { icon: ScanLine, label: "Checking tracking" },
+  waiting: { icon: ScanLine, label: "Step into frame" },
   good: { icon: CircleCheck, label: "Tracking good" },
   framing: { icon: ScanLine, label: "Move back into frame" },
   interrupted: { icon: TriangleAlert, label: "Tracking interrupted" },
@@ -37,6 +37,9 @@ export function TrackingStatus({ session, camera, active, countdown }) {
           <Icon size={20} aria-hidden="true" />
           <div>
             <strong>{label}</strong>
+            {trackingStatus === "waiting" && countdown > 0 && (
+              <span>The countdown starts when your full body is in view.</span>
+            )}
             {trackingResumedAt !== undefined && (
               <span>Tracking resumed. Count unchanged.</span>
             )}

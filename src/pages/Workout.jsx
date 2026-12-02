@@ -84,6 +84,7 @@ export default function Workout({
     onBreak = resting || (paused && s.pausedFrom === "resting");
   const active = s.status === "active";
   const interrupted = active && endedTrackingAt !== undefined;
+  const waitingForPose = active && s.trackingStatus === "waiting";
   const gettingReady = Boolean(countdown && s.tracking && active);
   const remaining = Math.max(0, s.target - s.setReps);
   const stepName = isSeries ? current.name : `Set ${s.currentSet}`;
@@ -143,7 +144,7 @@ export default function Workout({
         ) : (
           <CameraPreview
             camera={camera}
-            guide={showingGuide}
+            guide={waitingForPose || showingGuide}
             floor={isFloorExercise(current.id)}
           />
         )}

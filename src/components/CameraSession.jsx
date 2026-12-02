@@ -73,13 +73,14 @@ export default function CameraSession({
     const measured = counter.current.update(
       framing.fullBody ? frame.joints : null,
     );
+    const ready = measured.tracking && framing.distance === "good";
     if (activeSet === null) counter.current.reset();
     setNotice("");
     setPhase("live");
     setReading({
       ...framing,
       exercise: exercise.id,
-      ready: measured.tracking && framing.distance === "good",
+      ready,
       multiple: frame.multiple,
       light: frame.light,
       prompt: measured.prompt,
@@ -88,7 +89,7 @@ export default function CameraSession({
       frame: { joints: frame.joints, width, height },
     });
     publish({
-      tracking: measured.tracking,
+      tracking: activeSet === null ? ready : measured.tracking,
       rep: activeSet !== null && measured.rep,
     });
   });
